@@ -98,6 +98,17 @@ class DashboardUtil {
 
     await FirebaseFirestore.instance.collection('users').doc(userID).collection('notes').doc(id).delete();
   }
+  Future<List<Notebook>> getNotebookList() async{
+    List<Notebook> nBookList=[];
+    QuerySnapshot<Map<String, dynamic>> nBooks= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notebooks').get();
+    for (var doc in nBooks.docs){
+      final data=doc.data();
+      nBookList.add(
+       Notebook(id: doc.id, name: data['name'], color: data['color'], dateCreated: (data['dateCreated']as Timestamp).toDate(), dateModified: (data['dateModified']as Timestamp).toDate())
+      );
+    }
+    return nBookList;
+  }
 }
 
 class Dashboard extends StatefulWidget {
@@ -216,10 +227,7 @@ Widget noteWidget(Note note){
             onPressed: ()=>{}, 
             child: Text("Icon for note")
           ),
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("options")
-          ),
+          noteOptionsMenu(note)
         ],
       ),
       Text(note.title),
@@ -357,7 +365,7 @@ void popupEditNotebook(BuildContext context, Notebook notebook){
                         child: Text("Apply Changes")
                       ),
                       TextButton(
-                        onPressed: ()=>Navigator.pop(context), 
+                        onPressed: ()=>Navigator.pop(thisIsEditContext), 
                         child: Text("Cancel")
                       )
                     ],
@@ -375,7 +383,7 @@ void popupEditNotebook(BuildContext context, Notebook notebook){
 void popupDetailsNotebook(BuildContext context, Notebook notebook){
   showDialog(
     context: context, 
-    builder: (BuildContext context){
+    builder: (BuildContext thisIsDetailContext){
       return AlertDialog(
         title: Text("Notebook Details"),
         content: SizedBox(
@@ -412,7 +420,7 @@ void popupDetailsNotebook(BuildContext context, Notebook notebook){
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: ()=>Navigator.pop(context), 
+                    onPressed: ()=>Navigator.pop(thisIsDetailContext), 
                     child: Text("Close")
                   )
                 ],
@@ -420,6 +428,131 @@ void popupDetailsNotebook(BuildContext context, Notebook notebook){
             ],
           ),
         )
+      );
+    }
+  );
+}
+
+
+void popupDetailsNote(BuildContext context, Note note){
+  showDialog(
+    context: context, 
+    builder: (BuildContext thisIsNoteContext){
+      return AlertDialog(
+        title: Text("Notebook Details"),
+        content: SizedBox(
+          width: 400,
+          height: 200,
+          child: Column(
+            spacing: 20,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text("Title: ${note.title}"),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text("NotebookId: ${note.notebookId }"),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text("Date Created: ${note.dateCreated }"),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text("Last Modified: ${note.dateModified }"),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: ()=>Navigator.pop(thisIsNoteContext), 
+                    child: Text("Close")
+                  )
+                ],
+              )
+            ],
+          ),
+        )
+      );
+    }
+  );
+}
+
+Widget noteOptionsMenu(Note note){
+  DashboardUtil dbUtil=DashboardUtil();
+  return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    stream: FirebaseFirestore.instance.collection('users').doc(dbUtil.userID).collection('notebooks').snapshots(), 
+    builder: (context, snapshot){
+      final List<Widget> moveMenuItems;
+
+      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        moveMenuItems = [
+          const MenuItemButton(
+            onPressed: null,
+            child: Text('No Notebooks available'),
+          ),
+        ];
+      } else {
+        moveMenuItems = snapshot.data!.docs.map((notebook) {
+          final nBData = notebook.data();
+          final nBName = nBData['name'];
+          return MenuItemButton(
+            onPressed: () {
+              dbUtil.updateNote(note.id, note.id, notebook.id);
+              final parentState = context.findAncestorStateOfType<_DashboardState>();
+              parentState?.generateNoteList();
+            },
+            child: Text(nBName),
+          );
+        }).toList();
+      }
+
+      return MenuAnchor(
+        builder: (BuildContext context, MenuController controller, Widget? child) {
+          return IconButton(
+            onPressed: () {
+              controller.isOpen ? controller.close() : controller.open();
+            },
+            icon: const Icon(Icons.more_vert),
+          );
+        },
+        menuChildren: <Widget>[
+          // SubMenu Config See Above how moveMenuItems gets created
+          SubmenuButton(
+            menuChildren: moveMenuItems,
+            child: const Text('Move'),
+          ),
+          MenuItemButton(
+            onPressed: (){
+              dbUtil.copyNote(note);
+              final parentState = context.findAncestorStateOfType<_DashboardState>();
+              parentState!.generateNoteList();
+            },
+            child: Text("Copy")
+          ),
+          MenuItemButton(
+            onPressed: () =>popupDetailsNote(context, note),
+            child: Text("Details")
+          ),
+          MenuItemButton(
+            onPressed: () async {
+              await dbUtil.deleteNote(note.id);
+              if (!context.mounted) return;
+              final parentState = context.findAncestorStateOfType<_DashboardState>();
+              parentState?.generateNoteList();
+            },
+            child: Text("Delete")
+          ),
+        ],
       );
     }
   );
