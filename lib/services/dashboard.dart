@@ -1,8 +1,9 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-
+import '../main.dart';
 import "../databases/database.dart";
+import '../services/ui_builder.dart';
 
 class DashboardUtil {
   String? get userID => FirebaseAuth.instance.currentUser?.uid;
@@ -100,7 +101,8 @@ class DashboardUtil {
 }
 
 class Dashboard extends StatefulWidget {
-  const new({super.key});
+  const new({super.key,required this.userSettings});
+  final UserSettings userSettings;
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -116,7 +118,6 @@ class _DashboardState extends State<Dashboard> {
   @override
   void initState() {
     super.initState();
-    dashboardUtil.createNotebook("Rat", "blue");
     generateNoteList();
     generateNotebookList();
   }
@@ -154,7 +155,8 @@ class _DashboardState extends State<Dashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: UiBuilder.appBarBuilder(this,"Dashboard"),
+      drawer: UiBuilder.drawerBuilder(this),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 20,
@@ -168,7 +170,13 @@ class _DashboardState extends State<Dashboard> {
             ],
           ),
           Text("Notes (Untagged)"),
-          for (Note item in noteList) noteWidget(item)
+          Row(
+            spacing: 10,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (Note item in noteList) noteWidget(item)
+            ],
+          )
         ],
       ),
     );
