@@ -90,6 +90,7 @@ class _DashboardState extends State<Dashboard> {
   }
 }
 
+//Generates the widget for the notebooks
 Widget notebookWidget(Notebook notebook){
   return Column(
     spacing: 5,
@@ -99,6 +100,15 @@ Widget notebookWidget(Notebook notebook){
         spacing: 2,
         children: [
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: switch (notebook.color) {
+                "red" => Colors.red,
+                "blue" => Colors.blue,
+                "green" => Colors.green,
+                "yellow" => Colors.yellow,
+                _ => Colors.black,
+              }
+            ),
             onPressed: ()=>{}, 
             child: Text("Icon for notebook")
           ),
