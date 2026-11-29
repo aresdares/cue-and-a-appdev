@@ -44,6 +44,33 @@ class _NotebookPageState extends State<NotebookPage> {
     });
   }
 
+  Widget makerWidget(BuildContext context, UserSettings userSettings, Notebook notebook){
+    DashboardUtil dbUtil=DashboardUtil();
+    return Column(
+      spacing: 5,
+      children: [
+        IconButton.outlined(
+          onPressed: () async{
+            await dbUtil.createNote("Untitled",notebookId: notebook.id);
+            generateNoteList();
+          },
+          icon: Icon(
+            Icons.add,
+            size: 50
+          ),
+          style: IconButton.styleFrom(
+            fixedSize:  Size(80, 100),
+            side: BorderSide(color: Colors.grey, width: 1),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+            ),
+          ),
+        ),
+        Text("New..."),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,7 +85,7 @@ class _NotebookPageState extends State<NotebookPage> {
             spacing: 10,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              makerWidget(context,widget.userSettings),
+              makerWidget(context,widget.userSettings,widget.notebook),
               for (Note item in noteList) noteWidget(item)
             ],
           )
@@ -67,31 +94,6 @@ class _NotebookPageState extends State<NotebookPage> {
     );
   }
 }
-
-Widget makerWidget(BuildContext context, UserSettings userSettings,){
-  return Column(
-    spacing: 5,
-    children: [
-      IconButton.outlined(
-        onPressed: () {
-        },
-        icon: Icon(
-          Icons.add,
-          size: 50
-        ),
-        style: IconButton.styleFrom(
-          fixedSize:  Size(80, 100),
-          side: BorderSide(color: Colors.grey, width: 1),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-          ),
-        ),
-      ),
-      Text("New..."),
-    ],
-  );
-}
-
 
 Widget noteWidget(Note note){
   return Column(
