@@ -49,7 +49,7 @@ class DashboardUtil {
   }
 
   Future<void> copyNote(Note note) async{
-    String newNoteId=await createNote(note.title,notebookId: note.notebookId);
+    String newNoteId=await createNote(note.title, notebookId: note.notebookId);
     QuerySnapshot<Map<String, dynamic>> contents= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notes').doc(note.id).collection('contents').where('noteId', isEqualTo: note.id).get();
     for (var content in contents.docs){
       final data=content.data();

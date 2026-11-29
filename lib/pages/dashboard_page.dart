@@ -1,3 +1,4 @@
+import "package:appdev_project/pages/notebook_page.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
@@ -36,7 +37,7 @@ class _DashboardState extends State<Dashboard> {
     for (var doc in querySnapshot.docs){
       final data=doc.data();
       loadedNotes.add(
-        Note(id: doc.id, title: data['title'], dateCreated: (data['dateCreated']as Timestamp).toDate(), dateModified: (data['dateModified']as Timestamp).toDate())
+        Note(id: doc.id,notebookId: data['notebookId'], title: data['title'], dateCreated: (data['dateCreated']as Timestamp).toDate(), dateModified: (data['dateModified']as Timestamp).toDate())
       );
     }
     setState(() {
@@ -62,7 +63,7 @@ class _DashboardState extends State<Dashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,"Dashboard"),
+      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true),
       drawer: UiBuilder.drawerBuilder(this),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -73,7 +74,7 @@ class _DashboardState extends State<Dashboard> {
             spacing: 10,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (Notebook item in notebookList) notebookWidget(item),
+              for (Notebook item in notebookList) NotebookWidget(notebook: item,userSettings: widget.userSettings,),
             ],
           ),
           Text("Notes (Untagged)"),
@@ -91,35 +92,54 @@ class _DashboardState extends State<Dashboard> {
 }
 
 //Generates the widget for the notebooks
-Widget notebookWidget(Notebook notebook){
-  return Column(
-    spacing: 5,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 2,
-        children: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: switch (notebook.color) {
-                "red" => Colors.red,
-                "blue" => Colors.blue,
-                "green" => Colors.green,
-                "yellow" => Colors.yellow,
-                _ => Colors.black,
-              }
+class NotebookWidget extends StatelessWidget {
+  const NotebookWidget({
+    super.key,
+    required this.notebook,
+    required this.userSettings,
+  });
+
+  final Notebook notebook;
+  final UserSettings userSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: 5,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 2,
+          children: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: switch (notebook.color) { //Adjustable for Frontend
+                  "red" => Colors.red,
+                  "blue" => Colors.blue,
+                  "green" => Colors.green,
+                  "yellow" => Colors.yellow,
+                  _ => Colors.black,
+                }
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => NotebookPage(userSettings: userSettings,notebook: notebook),
+                  ),
+                );
+              }, 
+              child: Text("Icon for notebook")
             ),
-            onPressed: ()=>{}, 
-            child: Text("Icon for notebook")
-          ),
-          notebookOptions(notebook)
-        ],
-      ),
-      
-      Text(notebook.name),
-    ],
-  );
+            notebookOptions(notebook)
+          ],
+        ), 
+        Text(notebook.name),
+      ],
+    );
+  }
 }
+
 
 Widget noteWidget(Note note){
   return Column(
