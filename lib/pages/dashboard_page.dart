@@ -18,10 +18,42 @@ class Dashboard extends StatefulWidget {
 
 class _DashboardState extends State<Dashboard> {
   String? get userID => FirebaseAuth.instance.currentUser?.uid;
+  TextEditingController search=TextEditingController();
   List<Note> noteList=[];
   List<Notebook> notebookList=[];
   DashboardUtil dashboardUtil=DashboardUtil();
 
+  void searchFor() async{
+    String toBeSearched=search.text.trim().toLowerCase();//Stores lowercase version of whatever was searched for case insensitivity
+    noteList.clear();
+    notebookList.clear();
+    List<Note> loadedNotes = [];
+    QuerySnapshot<Map<String, dynamic>> noteSnapshot= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notes').get();
+    for (var doc in noteSnapshot.docs){
+      final data=doc.data();
+      final nameForCompare = (data['title'] ?? '').toString().toLowerCase();
+      if(toBeSearched.isEmpty||nameForCompare.contains(toBeSearched)){
+        loadedNotes.add(
+          Note(id: doc.id,notebookId: data['notebookId'], title: data['title'], dateCreated: (data['dateCreated']as Timestamp).toDate(), dateModified: (data['dateModified']as Timestamp).toDate())
+        );
+      }
+    }
+    QuerySnapshot<Map<String, dynamic>> querySnapshot= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notebooks').get();
+    List<Notebook> loadedNotebooks=[];
+    for (var doc in querySnapshot.docs){
+      final data=doc.data();
+      final nameForCompare = (data['name'] ?? '').toString().toLowerCase();
+      if(toBeSearched.isEmpty||nameForCompare.contains(toBeSearched)){
+        loadedNotebooks.add(
+        Notebook(id: doc.id, name: data['name'], color: data['color'], dateCreated: (data['dateCreated']as Timestamp).toDate(), dateModified: (data['dateModified']as Timestamp).toDate())
+        );
+      }
+    }
+    setState(() {
+      noteList=loadedNotes;
+      notebookList=loadedNotebooks;
+    });
+  }
 
   @override
   void initState() {
@@ -73,31 +105,38 @@ class _DashboardState extends State<Dashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true),
+      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true, enableSearch: true, inSearch: search, onSearch: searchFor),
       drawer: UiBuilder.drawerBuilder(this),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 20,
-        children: [
-          Text("Notebooks"),
-          Row(
-            spacing: 10,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 30),//Expirement with padding to make them fit
+          child:Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 20,
             children: [
-              makerWidget(widget.userSettings),
-              for (Notebook item in notebookList) NotebookWidget(notebook: item,userSettings: widget.userSettings,),
+              SizedBox(
+                child: Wrap(
+                  direction: Axis.horizontal,
+                  spacing: 24,//Experiment with to fit
+                  runSpacing: 24,//Experiment with to fit
+                  alignment: WrapAlignment.start,
+                  children: [
+                    makerWidget(widget.userSettings),
+                    for (Notebook item in notebookList)
+                    IntrinsicWidth(
+                      child: NotebookWidget(notebook: item,userSettings: widget.userSettings,)
+                    ),
+                    for (Note item in noteList) 
+                    IntrinsicWidth(
+                      child: noteWidget(item)
+                    )
+                  ],
+                )
+              )
             ],
           ),
-          Text("Notes (Untagged)"),
-          Row(
-            spacing: 10,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (Note item in noteList) noteWidget(item)
-            ],
-          )
-        ],
-      ),
+        ),
+      )
     );
   }
 }
@@ -431,7 +470,7 @@ class NotebookWidget extends StatelessWidget {
                 final parentState = context.findAncestorStateOfType<_DashboardState>();
                 parentState?.refreshDashboard();
               }, 
-              child: Text("Icon for notebook")
+              child: Text("Notebook")
             ),
             notebookOptions(notebook)
           ],
@@ -453,7 +492,7 @@ Widget noteWidget(Note note){
         children: [
           ElevatedButton(
             onPressed: ()=>{}, 
-            child: Text("Icon for note")
+            child: Text("Note")
           ),
           noteOptionsMenu(note)
         ],
@@ -464,11 +503,11 @@ Widget noteWidget(Note note){
         children: [
           ElevatedButton(
             onPressed: ()=>{}, 
-            child: Text("Icon for fc")
+            child: Text("FC")
           ),
           ElevatedButton(
             onPressed: ()=>{}, 
-            child: Text("Icon for quiz")
+            child: Text("Quiz")
           )
         ],
       )

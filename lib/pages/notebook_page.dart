@@ -20,6 +20,26 @@ class _NotebookPageState extends State<NotebookPage> {
   String? get userID => FirebaseAuth.instance.currentUser?.uid;
   List<Note> noteList=[];
   DashboardUtil dashboardUtil=DashboardUtil();
+  TextEditingController search=TextEditingController();
+
+  void searchFor() async{
+    String toBeSearched=search.text.trim().toLowerCase();//Stores lowercase version of whatever was searched for case insensitivity
+    noteList.clear();
+    List<Note> loadedNotes = [];
+    QuerySnapshot<Map<String, dynamic>> noteSnapshot= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notes').where('notebookId', isEqualTo: notebook.id).get();
+    for (var doc in noteSnapshot.docs){
+      final data=doc.data();
+      final nameForCompare = (data['title'] ?? '').toString().toLowerCase();
+      if(toBeSearched.isEmpty||nameForCompare.contains(toBeSearched)){
+        loadedNotes.add(
+          Note(id: doc.id,notebookId: data['notebookId'], title: data['title'], dateCreated: (data['dateCreated']as Timestamp).toDate(), dateModified: (data['dateModified']as Timestamp).toDate())
+        );
+      }
+    }
+    setState(() {
+      noteList=loadedNotes;
+    });
+  }
 
   @override
   void initState() {
@@ -74,23 +94,38 @@ class _NotebookPageState extends State<NotebookPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,notebook.name),
+      appBar: UiBuilder.appBarBuilder(this,notebook.name, enableSearch: true, inSearch: search, onSearch: searchFor),
       drawer: UiBuilder.drawerBuilder(this),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 10,
-        children: [
-          Text("Notes (Untagged)"),
-          Row(
-            spacing: 10,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 30),//Expirement with padding to make them fit
+          child:Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 20,
             children: [
-              makerWidget(context,widget.userSettings,widget.notebook),
-              for (Note item in noteList) noteWidget(item)
+              SizedBox(
+                child: Wrap(
+                  direction: Axis.horizontal,
+                  spacing: 24,//Experiment with to fit
+                  runSpacing: 24,//Experiment with to fit
+                  alignment: WrapAlignment.start,
+                  children: [
+                    makerWidget(context,widget.userSettings,widget.notebook),
+                    for (Note item in noteList)
+                    IntrinsicWidth(
+                      child: noteWidget(item)
+                    ),
+                    for (Note item in noteList) 
+                    IntrinsicWidth(
+                      child: noteWidget(item)
+                    )
+                  ],
+                )
+              )
             ],
-          )
-        ],
-      ),
+          ),
+        ),
+      )
     );
   }
 }
