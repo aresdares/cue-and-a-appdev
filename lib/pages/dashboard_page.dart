@@ -30,6 +30,15 @@ class _DashboardState extends State<Dashboard> {
     generateNotebookList();
   }
 
+  void refreshDashboard() {
+    if (!mounted) return;
+    setState(() {
+      generateNotebookList();
+      generateNoteList();
+    });
+  }
+
+//For generating the notes you see on dashboard
   Future<void> generateNoteList() async{
     noteList.clear();
     List<Note> loadedNotes = [];
@@ -45,6 +54,7 @@ class _DashboardState extends State<Dashboard> {
     });
   }
 
+  //For generating the notebooks you see on dashboard
   Future<void> generateNotebookList() async{
     notebookList.clear();
     QuerySnapshot<Map<String, dynamic>> querySnapshot= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notebooks').get();
@@ -92,6 +102,7 @@ class _DashboardState extends State<Dashboard> {
   }
 }
 
+//This is the New button with the add icon
 Widget makerWidget(UserSettings userSettings){
   return Column(
     spacing: 5,
@@ -120,7 +131,7 @@ Widget makerWidget(UserSettings userSettings){
           ),
           PopupMenuItem(
             onTap: (){
-
+              makeANote(context);
             },
             child: Text("New Note")
           ),
@@ -206,13 +217,15 @@ void makeANotebook(BuildContext context, UserSettings userSettings){
                           final parentState = context.findAncestorStateOfType<_DashboardState>();
                           parentState?.generateNotebookList();
                           Navigator.pop(thisIsEditContext);
-                          Navigator.push (
+                          await Navigator.push (
                             context,
                             MaterialPageRoute(
                               builder: (context) => NotebookPage(userSettings: userSettings,notebook: newNB),
                             ),
                           );
+                          parentState?.refreshDashboard();
                         }, 
+                        //For Frontend to edit
                         child: Container(
                           height: 40,
                           width: 40,
@@ -239,6 +252,144 @@ void makeANotebook(BuildContext context, UserSettings userSettings){
     }
   ); 
 }
+
+void makeANote(BuildContext context){
+  //For name changing
+  final nameVal = TextEditingController();
+  //For Selecting Notebook
+  String? selectedNotebook = "Untagged";
+  //For DB access
+  DashboardUtil forDbUtil=DashboardUtil();
+  //Reduces Flickers
+  Stream<QuerySnapshot<Map<String,dynamic>>> NBsnaps=FirebaseFirestore.instance.collection('users').doc(forDbUtil.userID).collection('notebooks').snapshots();
+
+  showDialog(
+    //Differentiated context and thisIsEditContext cuz a lot of things didnt work when I didnt differentiate them
+    context: context, 
+    builder: (BuildContext thisIsEditContext){
+      return StatefulBuilder(
+        builder: (thisIsEditContext, setState){
+          return AlertDialog(
+            title: Row(
+              children: [
+                IconButton(
+                  onPressed: ()=>Navigator.pop(thisIsEditContext), 
+                  icon: Icon(Icons.exit_to_app)
+                ),
+                Text("New Note")
+              ],
+            ),
+            content: SizedBox(
+              width: 400,
+              height: 200,
+              child: Column(
+                spacing: 20,
+                children: [
+                  Row(
+                    children: [
+                      Text("Name: "),
+                      SizedBox(
+                        width: 200,
+                        child: TextField(
+                          controller: nameVal,  
+                        ),
+                      )
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Text("Notebook: "),
+                      StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                        stream: NBsnaps,
+                        builder: (context, snapshot){
+                          List<DropdownMenuItem<String>> moveMenuItems=[
+                            DropdownMenuItem(
+                              value: "Untagged",
+                              child: Text("Untagged"),
+                            )
+                          ];
+
+                          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                            moveMenuItems.add(
+                              const DropdownMenuItem(
+                                value: "no-notebook",
+                                enabled: false,
+                                child: Text('No Notebooks available'),
+                              )
+                            );
+                          } else {
+                            moveMenuItems.addAll( snapshot.data!.docs.map((notebook) {
+                              final nBData = notebook.data();
+                              final nBName = nBData['name'];
+                              return DropdownMenuItem(
+                                value: notebook.id,
+                                child: Text(
+                                  nBName,
+                                  style: TextStyle(
+                                    color:switch(nBData['color']){
+                                      "red" => Colors.red,
+                                      "blue" => Colors.blue,
+                                      "green" => Colors.green,
+                                      "yellow" => Colors.yellow,
+                                      _ => Colors.black,
+                                    }
+                                  ),
+                                ),
+                              );
+                            }));
+                          }
+                          return DropdownButton<String>(
+                            value: selectedNotebook,
+                            items: moveMenuItems,
+                            onChanged: (String? newValue) {
+                              setState(() {
+                                selectedNotebook = newValue;
+                              });
+                            },
+                          );
+                        }
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () async{
+                          await forDbUtil.createNote(nameVal.text.trim().isEmpty ? "Untitled" : nameVal.text.trim(), notebookId:(selectedNotebook=="Untagged")?null:selectedNotebook);
+                          if (!thisIsEditContext.mounted) return;
+                          final parentState = context.findAncestorStateOfType<_DashboardState>();
+                          parentState?.generateNoteList();
+                          Navigator.pop(thisIsEditContext);
+                        }, 
+                        //For Frontend to edit
+                        child: Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Colors.grey,
+                              width: 1
+                            )
+                          ),
+                          child: Icon(
+                            Icons.add,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            )
+          );
+        }
+      );
+    }
+  ); 
+}
+
 
 //Generates the widget for the notebooks
 class NotebookWidget extends StatelessWidget {
@@ -270,13 +421,15 @@ class NotebookWidget extends StatelessWidget {
                   _ => Colors.black,
                 }
               ),
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async{
+                await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => NotebookPage(userSettings: userSettings,notebook: notebook),
                   ),
                 );
+                final parentState = context.findAncestorStateOfType<_DashboardState>();
+                parentState?.refreshDashboard();
               }, 
               child: Text("Icon for notebook")
             ),
@@ -567,17 +720,26 @@ Widget noteOptionsMenu(Note note){
   return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     stream: FirebaseFirestore.instance.collection('users').doc(dbUtil.userID).collection('notebooks').snapshots(), 
     builder: (context, snapshot){
-      final List<Widget> moveMenuItems;
+      List<Widget> moveMenuItems=[
+        MenuItemButton(
+          onPressed: () {
+              dbUtil.updateNote(note.id, note.title, null);
+              final parentState = context.findAncestorStateOfType<_DashboardState>();
+              parentState?.generateNoteList();
+            },
+            child: Text("Untagged"),
+        )
+      ];
 
       if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-        moveMenuItems = [
+        moveMenuItems.add(
           const MenuItemButton(
             onPressed: null,
             child: Text('No Notebooks available'),
-          ),
-        ];
+          )
+        );
       } else {
-        moveMenuItems = snapshot.data!.docs.map((notebook) {
+        moveMenuItems.addAll( snapshot.data!.docs.map((notebook) {
           final nBData = notebook.data();
           final nBName = nBData['name'];
           return MenuItemButton(
@@ -586,9 +748,20 @@ Widget noteOptionsMenu(Note note){
               final parentState = context.findAncestorStateOfType<_DashboardState>();
               parentState?.generateNoteList();
             },
-            child: Text(nBName),
+            child: Text(
+              nBName,
+              style: TextStyle(
+                color:switch(nBData['color']){
+                  "red" => Colors.red,
+                  "blue" => Colors.blue,
+                  "green" => Colors.green,
+                  "yellow" => Colors.yellow,
+                  _ => Colors.black,
+                }
+              ),
+            ),
           );
-        }).toList();
+        }).toList());
       }
 
       return MenuAnchor(

@@ -1,3 +1,4 @@
+import "package:appdev_project/pages/dashboard_page.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
@@ -27,6 +28,7 @@ class _NotebookPageState extends State<NotebookPage> {
     generateNoteList();
   }
 
+//For generating the notes you see on dashboard
   Future<void> generateNoteList() async{
     noteList.clear();
     List<Note> loadedNotes = [];
@@ -56,6 +58,7 @@ class _NotebookPageState extends State<NotebookPage> {
             spacing: 10,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              makerWidget(context,widget.userSettings),
               for (Note item in noteList) noteWidget(item)
             ],
           )
@@ -64,6 +67,31 @@ class _NotebookPageState extends State<NotebookPage> {
     );
   }
 }
+
+Widget makerWidget(BuildContext context, UserSettings userSettings,){
+  return Column(
+    spacing: 5,
+    children: [
+      IconButton.outlined(
+        onPressed: () {
+        },
+        icon: Icon(
+          Icons.add,
+          size: 50
+        ),
+        style: IconButton.styleFrom(
+          fixedSize:  Size(80, 100),
+          side: BorderSide(color: Colors.grey, width: 1),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+          ),
+        ),
+      ),
+      Text("New..."),
+    ],
+  );
+}
+
 
 Widget noteWidget(Note note){
   return Column(
@@ -156,17 +184,26 @@ Widget noteOptionsMenu(Note note){
   return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     stream: FirebaseFirestore.instance.collection('users').doc(dbUtil.userID).collection('notebooks').snapshots(), 
     builder: (context, snapshot){
-      final List<Widget> moveMenuItems;
+      List<Widget> moveMenuItems=[
+        MenuItemButton(
+          onPressed: () {
+              dbUtil.updateNote(note.id, note.title, null);
+              final parentState = context.findAncestorStateOfType<_NotebookPageState>();
+              parentState?.generateNoteList();
+            },
+            child: Text("Untagged"),
+        )
+      ];
 
       if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-        moveMenuItems = [
+        moveMenuItems.add(
           const MenuItemButton(
             onPressed: null,
             child: Text('No Notebooks available'),
-          ),
-        ];
+          )
+        );
       } else {
-        moveMenuItems = snapshot.data!.docs.map((notebook) {
+        moveMenuItems.addAll( snapshot.data!.docs.map((notebook) {
           final nBData = notebook.data();
           final nBName = nBData['name'];
           return MenuItemButton(
@@ -175,9 +212,20 @@ Widget noteOptionsMenu(Note note){
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
               parentState?.generateNoteList();
             },
-            child: Text(nBName),
+            child: Text(
+              nBName,
+              style: TextStyle(
+                color:switch(nBData['color']){
+                  "red" => Colors.red,
+                  "blue" => Colors.blue,
+                  "green" => Colors.green,
+                  "yellow" => Colors.yellow,
+                  _ => Colors.black,
+                }
+              ),
+            ),
           );
-        }).toList();
+        }).toList());
       }
 
       return MenuAnchor(
@@ -197,7 +245,6 @@ Widget noteOptionsMenu(Note note){
           ),
           MenuItemButton(
             onPressed: (){
-              print(note.notebookId);
               dbUtil.copyNote(note);
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
               parentState!.generateNoteList();
