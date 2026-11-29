@@ -74,6 +74,7 @@ class _DashboardState extends State<Dashboard> {
             spacing: 10,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              makerWidget(widget.userSettings),
               for (Notebook item in notebookList) NotebookWidget(notebook: item,userSettings: widget.userSettings,),
             ],
           ),
@@ -89,6 +90,154 @@ class _DashboardState extends State<Dashboard> {
       ),
     );
   }
+}
+
+Widget makerWidget(UserSettings userSettings){
+  return Column(
+    spacing: 5,
+    children: [
+      PopupMenuButton(
+        child: Container(
+          height: 100,
+          width: 80,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: Colors.grey,
+              width: 1
+            )
+          ),
+          child: Icon(
+            Icons.add,
+            size: 50,
+          ),
+        ),
+        itemBuilder: (BuildContext context)=><PopupMenuEntry>[
+          PopupMenuItem(
+            onTap: () {
+              makeANotebook(context, userSettings);
+            },
+            child: Text("New Notebook")
+          ),
+          PopupMenuItem(
+            onTap: (){
+
+            },
+            child: Text("New Note")
+          ),
+        ]
+      ),
+      Text("New..."),
+    ],
+  );
+}
+
+//used popupEditNotebook as a template
+void makeANotebook(BuildContext context, UserSettings userSettings){
+  //For name changing
+  final nameVal = TextEditingController();
+  //For DB access
+  DashboardUtil forDbUtil=DashboardUtil();
+  ColorNotebook color=ColorNotebook.black;
+
+  showDialog(
+    //Differentiated context and thisIsEditContext cuz a lot of things didnt work when I didnt differentiate them
+    context: context, 
+    builder: (BuildContext thisIsEditContext){
+      return StatefulBuilder(
+        builder: (thisIsEditContext, setState){
+          return AlertDialog(
+            title: Row(
+              children: [
+                IconButton(
+                  onPressed: ()=>Navigator.pop(thisIsEditContext), 
+                  icon: Icon(Icons.exit_to_app)
+                ),
+                Text("New Notebook")
+              ],
+            ),
+            content: SizedBox(
+              width: 400,
+              height: 160,
+              child: Column(
+                spacing: 20,
+                children: [
+                  Row(
+                    children: [
+                      Text("Name: "),
+                      SizedBox(
+                        width: 200,
+                        child: TextField(
+                          controller: nameVal,  
+                        ),
+                      )
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Text("Color: "),
+                      //Radio Buttons to set ColorNotebook cuz the example in FlutterDocs did the same thing
+                      RadioGroup<ColorNotebook>(
+                        groupValue: color,
+                        onChanged: (value){
+                          setState((){
+                            color=value??ColorNotebook.black;
+                          });
+                        }, 
+                        child: Row(
+                          children: [
+                            Radio<ColorNotebook>(value: ColorNotebook.black),
+                            Radio<ColorNotebook>(value: ColorNotebook.red),
+                            Radio<ColorNotebook>(value: ColorNotebook.blue),
+                            Radio<ColorNotebook>(value: ColorNotebook.green),
+                            Radio<ColorNotebook>(value: ColorNotebook.yellow),
+                          ],
+                        )
+                      )
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () async{
+                          String newNBRef=await forDbUtil.createNotebook(nameVal.text.trim().isEmpty ? "Untitled" : nameVal.text.trim(), color.name);
+                          Notebook newNB=await forDbUtil.getNotebook(newNBRef);
+                          if (!thisIsEditContext.mounted) return;
+                          final parentState = context.findAncestorStateOfType<_DashboardState>();
+                          parentState?.generateNotebookList();
+                          Navigator.pop(thisIsEditContext);
+                          Navigator.push (
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => NotebookPage(userSettings: userSettings,notebook: newNB),
+                            ),
+                          );
+                        }, 
+                        child: Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Colors.grey,
+                              width: 1
+                            )
+                          ),
+                          child: Icon(
+                            Icons.add,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            )
+          );
+        }
+      );
+    }
+  ); 
 }
 
 //Generates the widget for the notebooks
