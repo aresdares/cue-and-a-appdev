@@ -1,14 +1,11 @@
 import 'package:appdev_project/pages/note_editor_page.dart';
 import 'package:appdev_project/pages/test_home_page.dart';
-import 'package:appdev_project/services/authentication.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
 
-
-import './pages/note_editor_page.dart';
+import './pages/login_page.dart';
 import './pages/flashcard_page.dart';
 
 Future<void> main() async {
