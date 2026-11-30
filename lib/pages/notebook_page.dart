@@ -6,6 +6,7 @@ import '../main.dart';
 import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
+import 'note_editor_page.dart';
 
 class NotebookPage extends StatefulWidget {
   const new({super.key, required this.userSettings, required this.notebook});
@@ -91,6 +92,47 @@ class _NotebookPageState extends State<NotebookPage> {
     );
   }
 
+  Widget noteWidget(Note note, BuildContext context, UserSettings userSettings){
+    return Column(
+      spacing: 5,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 2,
+          children: [
+            ElevatedButton(
+              onPressed: () async{
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => NoteEditorPage(noteId: note.id, userSettings: userSettings)
+                  )
+                );
+                searchFor();
+              }, 
+              child: Text("Note")
+            ),
+            noteOptionsMenu(note)
+          ],
+        ),
+        Text(note.title),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: ()=>{}, 
+              child: Text("Icon for fc")
+            ),
+            ElevatedButton(
+              onPressed: ()=>{}, 
+              child: Text("Icon for quiz")
+            )
+          ],
+        )
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,12 +155,8 @@ class _NotebookPageState extends State<NotebookPage> {
                     makerWidget(context,widget.userSettings,widget.notebook),
                     for (Note item in noteList)
                     IntrinsicWidth(
-                      child: noteWidget(item)
+                      child: noteWidget(item,context,widget.userSettings)
                     ),
-                    for (Note item in noteList) 
-                    IntrinsicWidth(
-                      child: noteWidget(item)
-                    )
                   ],
                 )
               )
@@ -130,38 +168,6 @@ class _NotebookPageState extends State<NotebookPage> {
   }
 }
 
-Widget noteWidget(Note note){
-  return Column(
-    spacing: 5,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 2,
-        children: [
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Icon for note")
-          ),
-          noteOptionsMenu(note)
-        ],
-      ),
-      Text(note.title),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Icon for fc")
-          ),
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Icon for quiz")
-          )
-        ],
-      )
-    ],
-  );
-}
 
 void popupDetailsNote(BuildContext context, Note note){
   showDialog(

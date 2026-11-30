@@ -12,8 +12,9 @@ import '../services/note_editor.dart';
 
 class UiBuilder {
 
-  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch}){
-    List<Widget> titleWidgets = [Text(title)];
+  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch, void Function()? forSort, String? sortBy, int? sortIndex}){
+    
+    List<Widget> titleWidgets =[ (enableSearch)?Column(children: [Text(title),Text("Arranged by: ${sortBy}")]):Text(title)];
     if(accessNote){
       titleWidgets.add(noteTitleBuilder(caller));
     }
@@ -29,7 +30,7 @@ class UiBuilder {
       leadingWidgets.add(backButton(caller, caller.context));
     }
     if(enableSearch){
-      leadingWidgets.add(searchBar(inSearch!, onSearch));
+      leadingWidgets.add(searchBar(inSearch!, onSearch, forSort!,sortIndex!));
     }
 
     return AppBar(
@@ -165,7 +166,7 @@ class UiBuilder {
       child: Text(text));
   }
 
-  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch){
+  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch, void Function() forSort, int sortIndex){
     return Row(
       children: [
         SizedBox(
@@ -179,6 +180,12 @@ class UiBuilder {
         IconButton(
           onPressed: onSearch,
           icon: Icon(Icons.search)
+        ),
+        IconButton(
+          onPressed:(){
+            forSort();
+          },
+          icon: Icon(Icons.sort)
         )
       ],
     );

@@ -1,3 +1,4 @@
+import "package:appdev_project/pages/note_editor_page.dart";
 import "package:appdev_project/pages/notebook_page.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -19,6 +20,9 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> {
   String? get userID => FirebaseAuth.instance.currentUser?.uid;
   TextEditingController search=TextEditingController();
+  bool keepSearched = false;
+  final List<String> sortingBy =['A-Z', 'Z-A', 'Date Created','Date Modified'];
+  int sortingByIndex=0;
   List<Note> noteList=[];
   List<Notebook> notebookList=[];
   DashboardUtil dashboardUtil=DashboardUtil();
@@ -52,14 +56,51 @@ class _DashboardState extends State<Dashboard> {
     setState(() {
       noteList=loadedNotes;
       notebookList=loadedNotebooks;
+      keepSearched=true;
     });
+    sortBy();
   }
 
+  void incrementSort() {//Increment index then sort
+    setState(() {
+      sortingByIndex = (sortingByIndex + 1) % sortingBy.length;
+    });
+    sortBy();
+  }
+
+  void sortBy() {
+    setState(() {
+      sortingByIndex;
+    });
+    switch (sortingByIndex) {
+      case 0: // A-Z
+        noteList.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+        notebookList.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        break;
+      case 1: // Z-A
+        noteList.sort((a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
+        notebookList.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+        break;
+      case 2: // Newest (most recently created first)
+        noteList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+        notebookList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+        break;
+      case 3: // Newest (most recently modified first)
+        noteList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+        notebookList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+        break;  
+    }
+    setState(() {
+      noteList;
+      notebookList;
+    });
+  }
   @override
   void initState() {
     super.initState();
     generateNoteList();
     generateNotebookList();
+    sortBy();
   }
 
   void refreshDashboard() {
@@ -67,6 +108,7 @@ class _DashboardState extends State<Dashboard> {
     setState(() {
       generateNotebookList();
       generateNoteList();
+      sortBy();
     });
   }
 
@@ -102,10 +144,66 @@ class _DashboardState extends State<Dashboard> {
     });
   }
   
+  Widget noteWidget(Note note, BuildContext context, UserSettings userSettings){
+    return Column(
+      spacing: 5,
+      children: [
+        if(note.notebookId!=null)
+          Text("From ${
+            notebookList.firstWhere(
+              (notebook) => notebook.id == note.notebookId,).name}",
+          style: TextStyle(
+            color: switch (notebookList.firstWhere((notebook) => notebook.id == note.notebookId,).color) { //Adjustable for Frontend
+              "red" => Colors.red,
+              "blue" => Colors.blue,
+              "green" => Colors.green,
+              "yellow" => Colors.yellow,
+              _ => Colors.black,
+            }
+          ),
+        )
+        ,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 2,
+          children: [
+            ElevatedButton(
+              onPressed: () async{
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => NoteEditorPage(noteId: note.id, userSettings: userSettings)
+                  )
+                );
+                searchFor();
+              }, 
+              child: Text("Note")
+            ),
+            noteOptionsMenu(note)
+          ],
+        ),
+        Text(note.title),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: ()=>{}, 
+              child: Text("FC")
+            ),
+            ElevatedButton(
+              onPressed: ()=>{}, 
+              child: Text("Quiz")
+            )
+          ],
+        )
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true, enableSearch: true, inSearch: search, onSearch: searchFor),
+      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true, enableSearch: true, inSearch: search, onSearch: searchFor,forSort: incrementSort,sortBy: sortingBy.elementAt(sortingByIndex%sortingBy.length),sortIndex: sortingByIndex),
       drawer: UiBuilder.drawerBuilder(this),
       body: SingleChildScrollView(
         child: Padding(
@@ -128,7 +226,7 @@ class _DashboardState extends State<Dashboard> {
                     ),
                     for (Note item in noteList) 
                     IntrinsicWidth(
-                      child: noteWidget(item)
+                      child: noteWidget(item,context,widget.userSettings)
                     )
                   ],
                 )
@@ -468,7 +566,10 @@ class NotebookWidget extends StatelessWidget {
                   ),
                 );
                 final parentState = context.findAncestorStateOfType<_DashboardState>();
-                parentState?.refreshDashboard();
+                if(parentState?.keepSearched??false)
+                  parentState?.searchFor();
+                else
+                  parentState?.refreshDashboard();
               }, 
               child: Text("Notebook")
             ),
@@ -479,40 +580,6 @@ class NotebookWidget extends StatelessWidget {
       ],
     );
   }
-}
-
-
-Widget noteWidget(Note note){
-  return Column(
-    spacing: 5,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 2,
-        children: [
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Note")
-          ),
-          noteOptionsMenu(note)
-        ],
-      ),
-      Text(note.title),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("FC")
-          ),
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Quiz")
-          )
-        ],
-      )
-    ],
-  );
 }
 
 
@@ -530,7 +597,10 @@ Widget notebookOptions(Notebook notebook) {
         onTap: (){
           dbUtil.copyNotebook(notebook);
           final parentState = context.findAncestorStateOfType<_DashboardState>();
-          parentState!.generateNotebookList();
+          if(parentState?.keepSearched??false)
+            parentState?.searchFor();
+          else
+            parentState?.refreshDashboard();
         },
         child: Text("Copy")
       ),
@@ -543,7 +613,10 @@ Widget notebookOptions(Notebook notebook) {
           await dbUtil.deleteNotebook(notebook.id);
           if (!context.mounted) return;
           final parentState = context.findAncestorStateOfType<_DashboardState>();
-          parentState?.generateNotebookList();
+          if(parentState?.keepSearched??false)
+            parentState?.searchFor();
+          else
+            parentState?.refreshDashboard();
         },
         child: Text("Delete")
       ),
@@ -626,7 +699,10 @@ void popupEditNotebook(BuildContext context, Notebook notebook){
                           await forDbUtil.updateNotebook(notebook.id, nameVal.text.trim(), color.name);
                           if (!thisIsEditContext.mounted) return;
                           final parentState = context.findAncestorStateOfType<_DashboardState>();
-                          parentState?.generateNotebookList();
+                          if(parentState?.keepSearched??false)
+                            parentState?.searchFor();
+                          else
+                            parentState?.refreshDashboard();
                           Navigator.pop(thisIsEditContext);
                         }, 
                         child: Text("Apply Changes")
@@ -764,7 +840,10 @@ Widget noteOptionsMenu(Note note){
           onPressed: () {
               dbUtil.updateNote(note.id, note.title, null);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState?.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text("Untagged"),
         )
@@ -785,7 +864,10 @@ Widget noteOptionsMenu(Note note){
             onPressed: () {
               dbUtil.updateNote(note.id, note.title, notebook.id);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState?.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text(
               nBName,
@@ -822,7 +904,10 @@ Widget noteOptionsMenu(Note note){
             onPressed: (){
               dbUtil.copyNote(note);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState!.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text("Copy")
           ),
@@ -835,7 +920,10 @@ Widget noteOptionsMenu(Note note){
               await dbUtil.deleteNote(note.id);
               if (!context.mounted) return;
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState?.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text("Delete")
           ),
