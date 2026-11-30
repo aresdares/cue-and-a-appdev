@@ -7,6 +7,9 @@ import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
 
+import 'note_editor_page.dart';
+import 'flashcard_page.dart';
+
 class NotebookPage extends StatefulWidget {
   const new({super.key, required this.userSettings, required this.notebook});
   final UserSettings userSettings;
@@ -115,10 +118,11 @@ class _NotebookPageState extends State<NotebookPage> {
                     IntrinsicWidth(
                       child: noteWidget(item)
                     ),
+                    /*
                     for (Note item in noteList) 
                     IntrinsicWidth(
                       child: noteWidget(item)
-                    )
+                    )*/
                   ],
                 )
               )
@@ -281,10 +285,10 @@ Widget noteOptionsMenu(Note note){
             child: const Text('Move'),
           ),
           MenuItemButton(
-            onPressed: (){
-              dbUtil.copyNote(note);
+            onPressed: () async {
+              await dbUtil.copyNote(note);
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
-              parentState!.generateNoteList();
+              parentState?.generateNoteList();
             },
             child: Text("Copy")
           ),

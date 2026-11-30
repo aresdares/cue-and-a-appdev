@@ -7,6 +7,8 @@ import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
 
+import 'note_editor_page.dart';
+import 'flashcard_page.dart';
 
 class Dashboard extends StatefulWidget {
   const new({super.key,required this.userSettings});
@@ -527,8 +529,8 @@ Widget notebookOptions(Notebook notebook) {
         child: Text("Edit")
       ),
       PopupMenuItem(
-        onTap: (){
-          dbUtil.copyNotebook(notebook);
+        onTap: () async {
+          await dbUtil.copyNotebook(notebook);
           final parentState = context.findAncestorStateOfType<_DashboardState>();
           parentState!.generateNotebookList();
         },
@@ -819,8 +821,8 @@ Widget noteOptionsMenu(Note note){
             child: const Text('Move'),
           ),
           MenuItemButton(
-            onPressed: (){
-              dbUtil.copyNote(note);
+            onPressed: () async {
+              await dbUtil.copyNote(note);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
               parentState!.generateNoteList();
             },
