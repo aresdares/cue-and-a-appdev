@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import '../firebase_options.dart';
 import '../databases/database.dart';
 import '../services/note_editor.dart';
@@ -11,7 +12,7 @@ import '../services/note_editor.dart';
 
 class UiBuilder {
 
-  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false}){
+  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch}){
     List<Widget> titleWidgets = [Text(title)];
     if(accessNote){
       titleWidgets.add(noteTitleBuilder(caller));
@@ -27,14 +28,18 @@ class UiBuilder {
     if(!disableBack){
       leadingWidgets.add(backButton(caller, caller.context));
     }
+    if(enableSearch){
+      leadingWidgets.add(searchBar(inSearch!, onSearch));
+    }
 
     return AppBar(
       title: Column(
         children: titleWidgets
       ),
       centerTitle: true,
-      leadingWidth: 100,
+      leadingWidth: 400,
       leading: Row(
+        spacing: 20,
         children: leadingWidgets,
       ),
       actions: <Widget>[
@@ -160,7 +165,24 @@ class UiBuilder {
       child: Text(text));
   }
 
-
+  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch){
+    return Row(
+      children: [
+        SizedBox(
+          height: 40,
+          width: 200,
+          child: TextFormField(
+            controller: inSearch,
+            onFieldSubmitted: (_)=> onSearch?.call(),
+          )
+        ),
+        IconButton(
+          onPressed: onSearch,
+          icon: Icon(Icons.search)
+        )
+      ],
+    );
+  }
 
 
 
