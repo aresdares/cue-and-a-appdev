@@ -45,7 +45,7 @@ void main() async {
     dateModified: DateTime.now(),
   );
 
-  UserSettings usersettings = UserSettings(uid: "");
+  UserSettings usersettings = UserSettings(user: user!);
   DocumentReference noteRef = await FirebaseFirestore.instance
       .collection('users')
       .doc(user!.uid)
