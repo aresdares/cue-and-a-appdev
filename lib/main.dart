@@ -22,8 +22,8 @@ Future<void> main() async {
     try {
       UserCredential cred =
           await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: 'rvtbc2006@gmail.com',
-        password: '12345678',
+        email: 'kmltestcreation1@gmail.com', // my credentials - KM
+        password: '123456',
       );
       user = cred.user;
     } catch (_) {
