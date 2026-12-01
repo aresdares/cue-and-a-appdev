@@ -179,7 +179,7 @@ class UiBuilder {
         if(!snapshot.hasData){
           return noteTitleText('Loading Title...');
         }
-        return noteTitleText('Title: ${snapshot.data!.title}');
+        return noteTitleText(snapshot.data!.title);
       },
     );
   }
