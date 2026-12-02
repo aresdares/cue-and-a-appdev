@@ -22,7 +22,9 @@ class _NotebookPageState extends State<NotebookPage> {
   List<Note> noteList=[];
   DashboardUtil dashboardUtil=DashboardUtil();
   TextEditingController search=TextEditingController();
-
+  final List<String> sortingBy =['A-Z', 'Z-A', 'Date Created','Date Modified'];
+  int sortingByIndex=0;
+  
   void searchFor() async{
     String toBeSearched=search.text.trim().toLowerCase();//Stores lowercase version of whatever was searched for case insensitivity
     noteList.clear();
@@ -46,10 +48,17 @@ class _NotebookPageState extends State<NotebookPage> {
   void initState() {
     super.initState();
     notebook=widget.notebook;
-    generateNoteList();
+    refreshDashboard();
   }
 
 //For generating the notes you see on dashboard
+  void refreshDashboard() async{
+    if (!mounted) return;
+    await Future.wait([
+      generateNoteList()]);
+    sortBy();
+  }
+
   Future<void> generateNoteList() async{
     noteList.clear();
     List<Note> loadedNotes = [];
@@ -65,6 +74,36 @@ class _NotebookPageState extends State<NotebookPage> {
     });
   }
 
+    void incrementSort() {//Increment index then sort
+    setState(() {
+      sortingByIndex = (sortingByIndex + 1) % sortingBy.length;
+    });
+    sortBy();
+  }
+
+  void sortBy() {
+    setState(() {
+      sortingByIndex;
+    });
+    switch (sortingByIndex) {
+      case 0: // A-Z
+        noteList.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+        break;
+      case 1: // Z-A
+        noteList.sort((a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
+        break;
+      case 2: // Newest (most recently created first)
+        noteList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+        break;
+      case 3: // Newest (most recently modified first)
+        noteList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+        break;  
+    }
+    setState(() {
+      noteList;
+    });
+  }
+
   Widget makerWidget(BuildContext context, UserSettings userSettings, Notebook notebook){
     DashboardUtil dbUtil=DashboardUtil();
     return Column(
@@ -73,7 +112,7 @@ class _NotebookPageState extends State<NotebookPage> {
         IconButton.outlined(
           onPressed: () async{
             await dbUtil.createNote("Untitled",notebookId: notebook.id);
-            generateNoteList();
+            refreshDashboard();
           },
           icon: Icon(
             Icons.add,
@@ -136,7 +175,13 @@ class _NotebookPageState extends State<NotebookPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,notebook.name, enableSearch: true, inSearch: search, onSearch: searchFor),
+      appBar: UiBuilder.appBarBuilder(
+        this,
+        notebook.name, 
+        enableSearch: true, 
+        inSearch: search, onSearch: searchFor,
+        forSort: incrementSort,sortBy: sortingBy.elementAt(sortingByIndex%sortingBy.length),sortIndex: sortingByIndex,
+      ),
       drawer: UiBuilder.drawerBuilder(this),
       body: SingleChildScrollView(
         child: Padding(
@@ -232,7 +277,7 @@ Widget noteOptionsMenu(Note note){
           onPressed: () {
               dbUtil.updateNote(note.id, note.title, null);
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
-              parentState?.generateNoteList();
+              parentState?.refreshDashboard();
             },
             child: Text("Untagged"),
         )
@@ -253,7 +298,7 @@ Widget noteOptionsMenu(Note note){
             onPressed: () {
               dbUtil.updateNote(note.id, note.title, notebook.id);
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
-              parentState?.generateNoteList();
+              parentState?.refreshDashboard();
             },
             child: Text(
               nBName,
@@ -290,7 +335,7 @@ Widget noteOptionsMenu(Note note){
             onPressed: (){
               dbUtil.copyNote(note);
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
-              parentState!.generateNoteList();
+              parentState!.refreshDashboard();
             },
             child: Text("Copy")
           ),
@@ -303,7 +348,7 @@ Widget noteOptionsMenu(Note note){
               await dbUtil.deleteNote(note.id);
               if (!context.mounted) return;
               final parentState = context.findAncestorStateOfType<_NotebookPageState>();
-              parentState?.generateNoteList();
+              parentState?.refreshDashboard();
             },
             child: Text("Delete")
           ),
