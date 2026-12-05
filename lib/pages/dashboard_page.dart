@@ -7,6 +7,7 @@ import '../main.dart';
 import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
+import 'flashcard_page.dart';
 
 
 class Dashboard extends StatefulWidget {
@@ -184,11 +185,33 @@ class _DashboardState extends State<Dashboard> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
-              onPressed: ()=>{}, 
+              onPressed: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => FlashcardPage(userSettings: widget.userSettings,noteId: note.id,flashcard: true)
+                  )
+                );
+                if(keepSearched)
+                  searchFor();
+                else
+                  refreshDashboard();
+              },
               child: Text("FC")
             ),
             ElevatedButton(
-              onPressed: ()=>{}, 
+              onPressed: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => FlashcardPage(userSettings: widget.userSettings,noteId: note.id,flashcard: false)
+                  )
+                );
+                if(keepSearched)
+                  searchFor();
+                else
+                  refreshDashboard();
+              }, 
               child: Text("Quiz")
             )
           ],

@@ -7,6 +7,7 @@ import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
 import 'note_editor_page.dart';
+import 'flashcard_page.dart';
 
 class NotebookPage extends StatefulWidget {
   const new({super.key, required this.userSettings, required this.notebook});
@@ -159,11 +160,27 @@ class _NotebookPageState extends State<NotebookPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
-              onPressed: ()=>{}, 
+              onPressed: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => FlashcardPage(userSettings: widget.userSettings,noteId: note.id,flashcard: true)
+                  )
+                );
+                searchFor();
+              }, 
               child: Text("Icon for fc")
             ),
             ElevatedButton(
-              onPressed: ()=>{}, 
+              onPressed: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => FlashcardPage(userSettings: widget.userSettings,noteId: note.id,flashcard: false)
+                  )
+                );
+                searchFor();
+              },  
               child: Text("Icon for quiz")
             )
           ],
