@@ -37,7 +37,7 @@ class UiBuilder {
 
     return AppBar(
       backgroundColor: AppColors.bg,
-      //surfaceTintColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent, //FRONTEND: won't change a lot other than if we scroll beyond the appbar point
       elevation: 0,
       toolbarHeight: 85,
       title: Column(
@@ -66,16 +66,33 @@ class UiBuilder {
     );
   }
 
+  //updated by FRONTEND (not final)
   static Drawer drawerBuilder(caller){
     return Drawer(
+      width: 340,
+      backgroundColor: AppColors.bg,
       child: ListView(
+        padding: EdgeInsets.zero,
         children:[
           DrawerHeader(
-            child: Text("Menu"),
+            decoration: BoxDecoration(
+              color: AppColors.tops,  
+            ),
+            child: Align(child: Text("Menu", 
+            style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900))),
           ),
-          shuffleToggleButton(caller),
-          filterCheckBox(caller),
-          scoringMode(caller),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: Column(
+              children: [
+                shuffleToggleButton(caller),
+                filterCheckBox(caller),
+                Divider(color: AppColors.borders, height: 24),
+                scoringMode(caller),
+              ]
+            )
+          ),
+          
         ]
       )
     );
@@ -180,46 +197,34 @@ class UiBuilder {
     );
   }
 
-
+  //updated by FRONTEND
   static Widget shuffleToggleButton(caller){
-    return SizedBox(
-      width:300, // ADJUST FOR FRONTEND
-      child:Row(
-        children: [
-          Checkbox(
-            value: caller.widget.userSettings.shuffle, 
-            onChanged: (bool? value) => caller.setState(() {
-              value ??= true;
-              caller.widget.userSettings.shuffle = value!; 
-            })
-          ),
-          Text("Shuffle flashcard/question order")
-        ],
-      ),
+    return CheckboxListTile(
+      activeColor: AppColors.forwardBlue,
+      title: Text("Shuffle flashcard/question order", style: TextStyle(color: AppColors.textMain, fontSize: 15)),
+      value: caller.widget.userSettings.shuffle, 
+      onChanged: (bool? value) => caller.setState(() {
+        value ??= true;
+        caller.widget.userSettings.shuffle = value!; 
+      }),
     );
   }
 
-  
+  //updated by FRONTEND
   static Widget filterCheckBox(caller){
-    return SizedBox(
-      width:300, // ADJUST FOR FRONTEND
-      child:Row(
-        children: [
-          Checkbox(
-            value: caller.widget.userSettings.filterWords, 
-            onChanged: (bool? value) => caller.setState(() {
-              value ??= true;
-              caller.widget.userSettings.filterWords = value!; 
-            })
-          ),
-          Text("Only allow key nouns/verbs as blanks")
-        ],
-      ),
+    return CheckboxListTile(
+      activeColor: AppColors.forwardBlue,
+      title: Text("Only allow key nouns/verbs as blanks", style: TextStyle(color: AppColors.textMain, fontSize: 15)),
+      value: caller.widget.userSettings.filterWords, 
+      onChanged: (bool? value) => caller.setState(() {
+        value ??= true;
+        caller.widget.userSettings.filterWords = value!; 
+      }),
     );
   }
 
   static Widget scoringMode(caller){
-    String text = "Track Progress: ";
+  String text = "Track Progress: ";
     text += caller.widget.userSettings.flashScoring?"ON":"OFF";
 
     return ElevatedButton(

@@ -257,13 +257,29 @@ class _FlashcardPageState extends State<FlashcardPage> {
           padding: EdgeInsets.all(20),
           child: Column(
             children: [
-              Spacer(),
               Text(
-                cardText,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 35, fontWeight: FontWeight.bold, color: AppColors.textMain),
+                showtopic ? "TOPIC" : "CONTENT",
+                style: TextStyle(color: showtopic ? AppColors.flashcards : AppColors.borders, fontSize: 20, fontWeight: FontWeight.w900),
               ),
-              Spacer(),
+              Expanded(
+                child: Scrollbar(
+                  thumbVisibility: true,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            cardText,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: AppColors.textMain, fontSize: 35, fontWeight: FontWeight.bold),
+                          ),
+                        )
+                      )
+                    ]
+                  )
+                )
+              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -281,7 +297,6 @@ class _FlashcardPageState extends State<FlashcardPage> {
 
   //FRONTEND: The "Card" of FIBS (experimental)
     Widget fibsWidget() {
-    if (blankedInfo.length < 3) {return SizedBox.shrink();}
     String topic = cardContent[0].topic;
     String textBefore = blankedInfo[0].replaceFirst("$topic\n","");
 
@@ -304,34 +319,45 @@ class _FlashcardPageState extends State<FlashcardPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               //NOTE: THIS PART IS EXPERIMENTAL! In case it breaks: Flashcard.blankInfo(this,cardContent[0].topic,cardContent[0].information),
-              Text(topic, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.fibs)),
-              Spacer(),
-              Center(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    if(textBefore.isNotEmpty) Text(textBefore, style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textMain)),
-                    Container(
-                      width: 180,
-                      height: 50,
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                      decoration: BoxDecoration(
-                        color: AppColors.tops,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.fibs, width: 2),
-                      ),
-                      child: Center(
-                        child: Text(blankController.text, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.fibs))
+              Text(topic, style: TextStyle(color: AppColors.fibs, fontSize: 20, fontWeight: FontWeight.w900)),
+              SizedBox(height: 15),
+              Expanded(
+                child: Scrollbar(
+                  thumbVisibility: true,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              if(textBefore.isNotEmpty) Text(textBefore, style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.bold)),
+                              Container(
+                                width: 180,
+                                height: 50,
+                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                                decoration: BoxDecoration(
+                                  color: AppColors.tops,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: AppColors.fibs, width: 2),
+                                ),
+                                child: Center(
+                                  child: Text(blankController.text, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: AppColors.fibs, fontSize: 28, fontWeight: FontWeight.bold))
+                                )
+                              ),
+                              if(blankedInfo[2].isNotEmpty) Text(blankedInfo[2], style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.bold)),
+                            ]
+                          )
+                        )
                       )
-                    ),
-                    if(blankedInfo[2].isNotEmpty) Text(blankedInfo[2], style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textMain)),
-                  ]
+                    ]
+                  )
                 )
               ),
-              Spacer(),
             ]
           )
         ),
