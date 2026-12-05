@@ -7,18 +7,21 @@ import 'package:flutter/services.dart';
 import '../firebase_options.dart';
 import '../databases/database.dart';
 import '../services/note_editor.dart';
-
+import '../themes/colors.dart';
 
 
 class UiBuilder {
-
+  //updated by FRONTEND
   static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch}){
-    List<Widget> titleWidgets = [Text(title)];
+    List<Widget> titleWidgets = [Text(
+      title, style: TextStyle(color: AppColors.textMain,fontSize: 28, fontWeight: FontWeight.w900)
+    )];
     if(accessNote){
       titleWidgets.add(noteTitleBuilder(caller));
     }
 
     List<Widget> leadingWidgets = [
+      SizedBox(width: 8),
       Builder(
         builder: (context) {
           return menuButton(caller,context);
@@ -33,18 +36,33 @@ class UiBuilder {
     }
 
     return AppBar(
+      backgroundColor: AppColors.bg,
+      //surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      toolbarHeight: 85,
       title: Column(
+        mainAxisSize: MainAxisSize.min,
         children: titleWidgets
       ),
       centerTitle: true,
-      leadingWidth: 400,
+      leadingWidth: enableSearch ? 420 : 160,
       leading: Row(
         spacing: 20,
         children: leadingWidgets,
       ),
       actions: <Widget>[
-        pfpButton()
-      ]
+        Padding(
+          padding: EdgeInsets.only(right: 24),
+          child: pfpButton()
+        ),
+      ],
+      bottom: PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 25),
+          child: Divider(color: AppColors.borders, height: 1, thickness: 1),
+        )
+      )
     );
   }
 
@@ -63,38 +81,79 @@ class UiBuilder {
     );
   }
 
-  // Note Title
+  // Note Title - updated by FRONTEND
   static Widget noteTitleText(text){
     return Text(
-      'Title: ${text}',
+      'Notebook: $text',
       style: TextStyle(
-        fontSize: 15 // ADJUST FOR FRONTEND
+        color: AppColors.borders,
+        fontSize: 15,
+        fontWeight: FontWeight.bold,
       )
     );
   }
 
-  // Menu Button
+  // Menu Button - updated by FRONTEND
   static Widget menuButton(caller, context){
-    return IconButton(
+    return Material(
+      color: AppColors.tops,
+      elevation: 2,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => caller.setState(() {
+          Scaffold.of(context).openDrawer();
+        }),
+        child: SizedBox(
+          width: 50,
+          height: 50,
+          child: Icon(Icons.menu_rounded, color: AppColors.textMain, size: 35),
+        )
+      )
+    );
+    /*return IconButton(
       icon: const Icon(Icons.menu_rounded),
       onPressed: () => caller.setState(() {
         Scaffold.of(context).openDrawer();
       })
-    );
+    );*/
   }
 
 
-  // Back button meant for appbar
+  // Back button meant for appbar - updated by FRONTEND
   static Widget backButton(caller, context){
-    return IconButton(
+    return Container(
+      padding: EdgeInsets.only(left: 10),
+      decoration: BoxDecoration(
+        color: AppColors.forwardBlue,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Material(
+        color: AppColors.tops,
+        elevation: 2,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => caller.setState(() {
+            Navigator.pop(context);
+          }),
+          child: SizedBox(
+            width: 50,
+            height: 50,
+            child: Icon(Icons.arrow_back_rounded, color: AppColors.forwardBlue, size: 35),
+          )
+        )
+      )
+    );
+    /*return IconButton(
       icon: const Icon(Icons.arrow_back_rounded),
       onPressed: () => caller.setState(() {
         Navigator.pop(context);
       })
-    );
+    );*/
   }
 
-  // PFP button meant for appbar
+  // PFP button meant for appbar - updated by FRONTEND
   static Widget pfpButton(){
     return PopupMenuButton(
       onSelected: (value) {
@@ -108,11 +167,16 @@ class UiBuilder {
           ),
         ),
       ],
-      child: const CircleAvatar(
-        radius: 24, // ADJUST FOR FRONTEND
-        backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
-        backgroundColor: Colors.grey,
-      ),
+      child: Material(
+        color: AppColors.tops,
+        elevation: 2,
+        shape: CircleBorder(),
+        child: const CircleAvatar(
+          radius: 24, // ADJUST FOR FRONTEND
+          backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
+          backgroundColor: Colors.grey,
+        ),
+      )
     );
   }
 
@@ -201,7 +265,7 @@ class UiBuilder {
         if(!snapshot.hasData){
           return noteTitleText('Loading Title...');
         }
-        return noteTitleText('Title: ${snapshot.data!.title}');
+        return noteTitleText(snapshot.data!.title);
       },
     );
   }
