@@ -13,7 +13,7 @@ import '../themes/colors.dart';
 class UiBuilder {
 
   //updated by FRONTEND
-  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch,void Function()? forSort, String? sortBy, int? sortIndex}){
+  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableMenu = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch,void Function()? forSort, String? sortBy, int? sortIndex}){
     List<Widget> titleWidgets = [Text(
       title, style: TextStyle(color: AppColors.textMain,fontSize: 28, fontWeight: FontWeight.w900)
     )];
@@ -23,13 +23,16 @@ class UiBuilder {
     }
 
     List<Widget> leadingWidgets = [
-      SizedBox(width: 8),
-      Builder(
+      SizedBox(width: 8)
+    ];
+
+    if(!disableMenu){
+      leadingWidgets.add(Builder(
         builder: (context) {
           return menuButton(caller,context);
         },
-      )
-    ];
+      ));
+    }
     if(!disableBack){
       leadingWidgets.add(backButton(caller, caller.context));
     }
@@ -52,12 +55,12 @@ class UiBuilder {
         spacing: 20,
         children: leadingWidgets,
       ),
-      actions: <Widget>[
+      actions: caller.widget.userSettings.user != null ? <Widget>[
         Padding(
           padding: EdgeInsets.only(right: 24),
-          child: pfpButton()
+          child: pfpButton(caller)
         ),
-      ],
+      ] : null,
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(1),
         child: Padding(
@@ -172,14 +175,21 @@ class UiBuilder {
   }
 
   // PFP button meant for appbar - updated by FRONTEND
-  static Widget pfpButton(){
+  static Widget pfpButton(caller){
     return PopupMenuButton(
       onSelected: (value) {
           Authentication auth = Authentication();
-          auth.signOut(); //logout();
+          print(value);
+          caller.setState((){
+            print("logging out");
+            auth.signOut(); //logout();    
+            print(caller.widget.userSettings);
+            caller.widget.userSettings.clearUser();
+          });
       },
       itemBuilder: (BuildContext context) => <PopupMenuEntry>[
         const PopupMenuItem(
+          value: 1,
           child: ListTile(
             title: Text('Logout'),
           ),

@@ -189,11 +189,21 @@ class _DashboardState extends State<Dashboard> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
-              onPressed: ()=>{}, 
+              onPressed: ()=>{Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => FlashcardPage(userSettings: widget.userSettings, noteId: note.id, flashcard: true),
+                ),
+              )}, 
               child: Text("FC")
             ),
             ElevatedButton(
-              onPressed: ()=>{}, 
+              onPressed: ()=>{Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => FlashcardPage(userSettings: widget.userSettings, noteId: note.id, flashcard: false),
+                ),
+              )}, 
               child: Text("Quiz")
             )
           ],
