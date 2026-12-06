@@ -206,7 +206,7 @@ class Flashcard{
   static void resetScores(caller) async{
     try{
       for(final n in caller.noteContent){
-        FirebaseFirestore.instance.collection('users').doc(caller.userSettings.uid).collection('notes').doc(caller.widget.noteId).collection("contents").doc(n.id).update({"score": 0});
+        FirebaseFirestore.instance.collection('users').doc(caller.widget.userSettings.uid).collection('notes').doc(caller.widget.noteId).collection("contents").doc(n.id).update({"score": 0}); //updated slightly by FRONTEND (added a .widget before .userSettings.uid); replace if it breaks something else, it worked on my end
         n.score = 0;
       }
       caller.cardContent = [];

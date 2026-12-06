@@ -11,7 +11,7 @@ class ColorPalette {
 }
 
 class AppColors {
-  static const Color bg = Color(0xFFFAF9F6);
+  static const Color bg = Color(0xFFFAF6F7);
   static const Color tops = Colors.white;
   static const Color borders = Color(0xFFB8B3A8);
 
