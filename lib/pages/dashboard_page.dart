@@ -133,7 +133,7 @@ class _DashboardState extends State<Dashboard> {
   //For generating the notebooks you see on dashboard
   Future<void> generateNotebookList() async{
     notebookList.clear();
-    QuerySnapshot<Map<String, dynamic>> querySnapshot= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notebooks').get();
+    QuerySnapshot<Map<String, dynamic>> querySnapshot= await FirebaseFirestore.instance.collection('users').doc(widget.userSettings.uid).collection('notebooks').get();
     List<Notebook> loadedNotebooks=[];
     for (var doc in querySnapshot.docs){
       final data=doc.data();
