@@ -60,7 +60,10 @@ class UiBuilder {
         preferredSize: Size.fromHeight(1),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 25),
-          child: Divider(color: AppColors.borders, height: 1, thickness: 1),
+          child: Divider(
+            color: AppColors.borders,
+            height: 1,
+            thickness: 1),
         )
       )
     );
@@ -79,7 +82,10 @@ class UiBuilder {
               color: AppColors.tops,  
             ),
             child: Align(child: Text("Menu", 
-            style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900))),
+            style: TextStyle(
+              color: AppColors.textMain,
+              fontSize: 25,
+              fontWeight: FontWeight.w900))),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -101,7 +107,7 @@ class UiBuilder {
   // Note Title - updated by FRONTEND
   static Widget noteTitleText(text){
     return Text(
-      'Notebook: $text',
+      'Note: $text',
       style: TextStyle(
         color: AppColors.borders,
         fontSize: 15,
@@ -124,16 +130,13 @@ class UiBuilder {
         child: SizedBox(
           width: 50,
           height: 50,
-          child: Icon(Icons.menu_rounded, color: AppColors.textMain, size: 35),
+          child: Icon(
+            Icons.menu_rounded,
+            color: AppColors.textMain,
+            size: 35),
         )
       )
     );
-    /*return IconButton(
-      icon: const Icon(Icons.menu_rounded),
-      onPressed: () => caller.setState(() {
-        Scaffold.of(context).openDrawer();
-      })
-    );*/
   }
 
 
@@ -157,17 +160,13 @@ class UiBuilder {
           child: SizedBox(
             width: 50,
             height: 50,
-            child: Icon(Icons.arrow_back_rounded, color: AppColors.forwardBlue, size: 35),
+            child: Icon(Icons.arrow_back_rounded,
+            color: AppColors.forwardBlue,
+            size: 35),
           )
         )
       )
     );
-    /*return IconButton(
-      icon: const Icon(Icons.arrow_back_rounded),
-      onPressed: () => caller.setState(() {
-        Navigator.pop(context);
-      })
-    );*/
   }
 
   // PFP button meant for appbar - updated by FRONTEND
@@ -201,7 +200,10 @@ class UiBuilder {
   static Widget shuffleToggleButton(caller){
     return CheckboxListTile(
       activeColor: AppColors.forwardBlue,
-      title: Text("Shuffle flashcard/question order", style: TextStyle(color: AppColors.textMain, fontSize: 15)),
+      title: Text("Shuffle flashcard/question order",
+      style: TextStyle(
+        color: AppColors.textMain,
+        fontSize: 15)),
       value: caller.widget.userSettings.shuffle, 
       onChanged: (bool? value) => caller.setState(() {
         value ??= true;
@@ -214,7 +216,10 @@ class UiBuilder {
   static Widget filterCheckBox(caller){
     return CheckboxListTile(
       activeColor: AppColors.forwardBlue,
-      title: Text("Only allow key nouns/verbs as blanks", style: TextStyle(color: AppColors.textMain, fontSize: 15)),
+      title: Text("Only allow key nouns/verbs as blanks",
+      style: TextStyle(
+        color: AppColors.textMain,
+        fontSize: 15)),
       value: caller.widget.userSettings.filterWords, 
       onChanged: (bool? value) => caller.setState(() {
         value ??= true;
