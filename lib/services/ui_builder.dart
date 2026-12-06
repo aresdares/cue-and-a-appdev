@@ -11,11 +11,13 @@ import '../themes/colors.dart';
 
 
 class UiBuilder {
+
   //updated by FRONTEND
-  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch}){
+  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch,void Function()? forSort, String? sortBy, int? sortIndex}){
     List<Widget> titleWidgets = [Text(
       title, style: TextStyle(color: AppColors.textMain,fontSize: 28, fontWeight: FontWeight.w900)
     )];
+
     if(accessNote){
       titleWidgets.add(noteTitleBuilder(caller));
     }
@@ -32,7 +34,7 @@ class UiBuilder {
       leadingWidgets.add(backButton(caller, caller.context));
     }
     if(enableSearch){
-      leadingWidgets.add(searchBar(inSearch!, onSearch));
+      leadingWidgets.add(searchBar(inSearch!, onSearch, forSort!,sortIndex!));
     }
 
     return AppBar(
@@ -239,7 +241,7 @@ class UiBuilder {
       child: Text(text));
   }
 
-  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch){
+  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch, void Function() forSort, int sortIndex){
     return Row(
       children: [
         SizedBox(
@@ -253,6 +255,12 @@ class UiBuilder {
         IconButton(
           onPressed: onSearch,
           icon: Icon(Icons.search)
+        ),
+        IconButton(
+          onPressed:(){
+            forSort();
+          },
+          icon: Icon(Icons.sort)
         )
       ],
     );

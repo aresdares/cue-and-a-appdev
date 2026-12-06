@@ -124,7 +124,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
                 ],
               ),
               Spacer(),
-              flashCardWidget(),
+              flipperWidget(),
               Spacer(),
               Divider(color: AppColors.borders),
               SizedBox(height: 15),
@@ -235,22 +235,13 @@ class _FlashcardPageState extends State<FlashcardPage> {
   }
 
   // The Flashcard itself - updated by FRONTEND
-  Widget flashCardWidget(){
-    return Card(
-      color: AppColors.tops,
-      elevation: 5,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => setState(() {
-          if(!showtopic){
-            cardText = cardContent[0].topic;
-            showtopic = true;
-          } else {
-            cardText = cardContent[0].information;
-            showtopic = false;
-          }
-        }),
+  Widget flashCardWidget(key,str){
+    return Container(
+      key: key,
+      child: Card(
+        color: AppColors.tops,
+        elevation: 5,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
           width: 720,
           height: 390,
@@ -270,7 +261,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
                         hasScrollBody: false,
                         child: Center(
                           child: Text(
-                            cardText,
+                            str,
                             textAlign: TextAlign.center,
                             style: TextStyle(color: AppColors.textMain, fontSize: 35, fontWeight: FontWeight.bold),
                           ),
@@ -294,6 +285,54 @@ class _FlashcardPageState extends State<FlashcardPage> {
       ),
     );
   }
+
+  Widget front(){
+    return flashCardWidget(ValueKey(false), cardContent[0].information);
+  }
+  
+  Widget back(){
+    return flashCardWidget(ValueKey(true), cardContent[0].topic);
+  }
+
+  //The flip animation for flashcard widget
+  Widget flipperWidget() {
+    return GestureDetector(
+      onTap: switcht,
+      child: AnimatedSwitcher(
+        duration: Duration(milliseconds: 5000),
+        transitionBuilder: flipTransition,
+        layoutBuilder: (widget, list) => Stack(children: [widget!, ...list]),
+        switchInCurve: Curves.easeInOutCirc,
+        switchOutCurve: Curves.easeInOutCirc.flipped,
+        child: showtopic ? back() : front(),
+      )
+    );
+  }
+
+  void switcht(){
+    setState((){
+      showtopic = !showtopic;
+    });
+  }
+
+  Widget flipTransition(Widget widget, Animation<double> animation) {
+  final rotateAnim = Tween(begin: pi, end: 0.0).animate(animation);
+  return AnimatedBuilder(
+    animation: rotateAnim,
+    child: widget,
+    builder: (context, widget) {
+      final isUnder = (ValueKey(showtopic) != widget!.key);
+      var tilt = ((animation.value - 0.5).abs() - 0.5) * 0.003;
+      tilt *= isUnder ? -1.0 : 1.0;
+      final value = isUnder ? min(rotateAnim.value, pi / 2) : rotateAnim.value;
+      return Transform(
+        transform: Matrix4.rotationY(value)..setEntry(3,0,tilt),
+        alignment: Alignment.center,
+        child: widget,
+      );
+    },
+  );
+}
 
   //FRONTEND: The "Card" of FIBS (experimental)
     Widget fibsWidget() {

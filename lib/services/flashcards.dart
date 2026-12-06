@@ -213,5 +213,5 @@ class Flashcard{
       getCards(caller);
     }catch(e){}
   }
-
+  
 }
