@@ -7,6 +7,7 @@ import '../main.dart';
 import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
+import 'flashcard_page.dart';
 
 import 'note_editor_page.dart';
 import 'flashcard_page.dart';
@@ -73,45 +74,39 @@ class _DashboardState extends State<Dashboard> {
   void sortBy() {
     setState(() {
       sortingByIndex;
-    });
-    switch (sortingByIndex) {
-      case 0: // A-Z
-        noteList.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-        notebookList.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-        break;
-      case 1: // Z-A
-        noteList.sort((a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
-        notebookList.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
-        break;
-      case 2: // Newest (most recently created first)
-        noteList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
-        notebookList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
-        break;
-      case 3: // Newest (most recently modified first)
-        noteList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
-        notebookList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
-        break;  
-    }
-    setState(() {
-      noteList;
-      notebookList;
+      switch (sortingByIndex) {
+        case 0: // A-Z
+          noteList.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+          notebookList.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+          break;
+        case 1: // Z-A
+          noteList.sort((a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
+          notebookList.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+          break;
+        case 2: // Newest (most recently created first)
+          noteList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+          notebookList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+          break;
+        case 3: // Newest (most recently modified first)
+          noteList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+          notebookList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+          break;  
+      }
     });
   }
+
   @override
   void initState() {
     super.initState();
-    generateNoteList();
-    generateNotebookList();
-    sortBy();
+    refreshDashboard();
   }
 
-  void refreshDashboard() {
+  void refreshDashboard() async{
     if (!mounted) return;
-    setState(() {
-      generateNotebookList();
-      generateNoteList();
-      sortBy();
-    });
+    await Future.wait([
+      generateNotebookList(),
+      generateNoteList()]);
+    sortBy();
   }
 
 //For generating the notes you see on dashboard
@@ -177,7 +172,10 @@ class _DashboardState extends State<Dashboard> {
                     builder: (context) => NoteEditorPage(noteId: note.id, userSettings: userSettings)
                   )
                 );
-                searchFor();
+                if(keepSearched)
+                  searchFor();
+                else
+                  refreshDashboard();
               }, 
               child: Text("Note")
             ),
@@ -189,21 +187,33 @@ class _DashboardState extends State<Dashboard> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
-              onPressed: ()=>{Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => FlashcardPage(userSettings: widget.userSettings, noteId: note.id, flashcard: true),
-                ),
-              )}, 
+              onPressed: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => FlashcardPage(userSettings: widget.userSettings,noteId: note.id,flashcard: true)
+                  )
+                );
+                if(keepSearched)
+                  searchFor();
+                else
+                  refreshDashboard();
+              },
               child: Text("FC")
             ),
             ElevatedButton(
-              onPressed: ()=>{Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => FlashcardPage(userSettings: widget.userSettings, noteId: note.id, flashcard: false),
-                ),
-              )}, 
+              onPressed: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(
+                    builder: (context) => FlashcardPage(userSettings: widget.userSettings,noteId: note.id,flashcard: false)
+                  )
+                );
+                if(keepSearched)
+                  searchFor();
+                else
+                  refreshDashboard();
+              }, 
               child: Text("Quiz")
             )
           ],
@@ -212,10 +222,58 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
+  //Generates the widget for the notebooks
+  Widget notebookWidget (Notebook notebook, UserSettings userSettings){
+      return Column(
+        spacing: 5,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 2,
+            children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: switch (notebook.color) { //Adjustable for Frontend
+                    "red" => Colors.red,
+                    "blue" => Colors.blue,
+                    "green" => Colors.green,
+                    "yellow" => Colors.yellow,
+                    _ => Colors.black,
+                  }
+                ),
+                onPressed: () async{
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => NotebookPage(userSettings: userSettings,notebook: notebook),
+                    ),
+                  );
+                  if(keepSearched)
+                    searchFor();
+                  else
+                    refreshDashboard();
+                }, 
+                child: Text("Notebook")
+              ),
+              notebookOptions(notebook)
+            ],
+          ), 
+          Text(notebook.name),
+        ],
+      );
+    }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true, enableSearch: true, inSearch: search, onSearch: searchFor,forSort: incrementSort,sortBy: sortingBy.elementAt(sortingByIndex%sortingBy.length),sortIndex: sortingByIndex),
+      appBar: UiBuilder.appBarBuilder(
+        this,
+        "Dashboard",
+        disableBack: true, 
+        enableSearch: true, inSearch: search,
+        onSearch: searchFor,
+        forSort: incrementSort,sortBy: sortingBy.elementAt(sortingByIndex%sortingBy.length),sortIndex: sortingByIndex
+      ),
       drawer: UiBuilder.drawerBuilder(this),
       body: SingleChildScrollView(
         child: Padding(
@@ -234,7 +292,7 @@ class _DashboardState extends State<Dashboard> {
                     makerWidget(widget.userSettings),
                     for (Notebook item in notebookList)
                     IntrinsicWidth(
-                      child: NotebookWidget(notebook: item,userSettings: widget.userSettings,)
+                      child: notebookWidget(item,widget.userSettings,)
                     ),
                     for (Note item in noteList) 
                     IntrinsicWidth(
@@ -539,60 +597,6 @@ void makeANote(BuildContext context){
   ); 
 }
 
-
-//Generates the widget for the notebooks
-class NotebookWidget extends StatelessWidget {
-  const NotebookWidget({
-    super.key,
-    required this.notebook,
-    required this.userSettings,
-  });
-
-  final Notebook notebook;
-  final UserSettings userSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      spacing: 5,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 2,
-          children: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: switch (notebook.color) { //Adjustable for Frontend
-                  "red" => Colors.red,
-                  "blue" => Colors.blue,
-                  "green" => Colors.green,
-                  "yellow" => Colors.yellow,
-                  _ => Colors.black,
-                }
-              ),
-              onPressed: () async{
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => NotebookPage(userSettings: userSettings,notebook: notebook),
-                  ),
-                );
-                final parentState = context.findAncestorStateOfType<_DashboardState>();
-                if(parentState?.keepSearched??false)
-                  parentState?.searchFor();
-                else
-                  parentState?.refreshDashboard();
-              }, 
-              child: Text("Notebook")
-            ),
-            notebookOptions(notebook)
-          ],
-        ), 
-        Text(notebook.name),
-      ],
-    );
-  }
-}
 
 
 
