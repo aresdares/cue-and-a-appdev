@@ -160,7 +160,9 @@ class UiBuilder {
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: () => caller.setState(() {
-            Navigator.pop(context);
+            if (context.mounted){
+              Navigator.pop(context);
+            }
           }),
           child: SizedBox(
             width: 50,
@@ -287,7 +289,7 @@ class UiBuilder {
     return StreamBuilder<Note>(
       //  streamNote from my note_editor.dart
       //  
-      stream: NoteEditor().streamNote(caller.widget.noteId),
+      stream: NoteEditor().streamNote(caller,caller.widget.noteId),
       //  builder boilerplate
       builder: (context,snapshot){
         if(!snapshot.hasData){

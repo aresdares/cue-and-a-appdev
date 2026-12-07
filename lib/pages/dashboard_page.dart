@@ -244,7 +244,9 @@ class _DashboardState extends State<Dashboard> {
                   children: [
                     InkWell(
                       borderRadius: BorderRadius.circular(5),
-                      onTap: ()=>{}, //empty for now
+                      onTap: ()=>{
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: userSettings, noteId: note.id, flashcard: true)))
+                      }, //empty for now
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                         decoration: BoxDecoration(
@@ -258,7 +260,9 @@ class _DashboardState extends State<Dashboard> {
                     SizedBox(width: 5),
                     InkWell(
                       borderRadius: BorderRadius.circular(5),
-                      onTap: ()=>{}, //empty for now
+                      onTap: ()=>{
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: userSettings, noteId: note.id, flashcard: true)))
+                      }, //empty for now
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                         decoration: BoxDecoration(
