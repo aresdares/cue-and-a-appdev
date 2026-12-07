@@ -100,6 +100,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
 
   //  BUILD METHOD - updated by FRONTEND (taking my lifeforce rn)
   Widget build(BuildContext context) {
+
     const double spacing = 30.0;
     const double leftColWidth = 210.0;
     final Color activeOverlay = AppColors.forwardBlue.withAlpha(50);
@@ -234,43 +235,91 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                             left: leftColWidth + 20,
                             right: 20,
                           ),
-                          child: TextField(
-                            controller: titleController,
-                            style: TextStyle(
-                              color: AppColors.textMain,
-                              fontSize: 30,
-                              height: 1,
-                              fontWeight: FontWeight.w900,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: noteTitle ?? "Edit Title",
-                              hintStyle: TextStyle(
-                                color: AppColors.textMain.withAlpha(100),
-                                fontSize: 30,
-                                height: 1,
-                                fontWeight: FontWeight.w900,
-                              ),
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-
-                            //  SAVE TITLE
-                            onSubmitted: (value) async {
-                              if (value.trim().isNotEmpty) {
-                                //  updateNoteTitle from my note_editor.dart
-                                await editor.updateNoteTitle(
-                                  //  get noteId passed in stateful widget
-                                  widget.noteId,
-                                  //  then update title
-                                  value.trim(),
+                          child: StreamBuilder<Note>(
+                            stream: NoteEditor().streamNote(widget.noteId),
+                            //  builder boilerplate
+                            builder: (context,snapshot){
+                              if(!snapshot.hasData){
+                                noteTitle = null;
+                              }else{
+                                noteTitle = snapshot.data!.title;
+                                titleController.value = titleController.value.copyWith(
+                                  text: noteTitle,
+                                  //selection: TextSelection.collapsed(offset: noteTitle!.length),
                                 );
-                                setState(() {
-                                  noteTitle = value.trim();
-                                });
                               }
+                              return 
+                              activeRowId == null ? 
+                                TextField(
+                                  controller: titleController,
+                                  style: TextStyle(
+                                    color: AppColors.textMain,
+                                    fontSize: 30,
+                                    height: 1,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: "Edit Title",
+                                    hintStyle: TextStyle(
+                                      color: AppColors.textMain.withAlpha(100),
+                                      fontSize: 30,
+                                      height: 1,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                  //  SAVE TITLE
+                                  onTapOutside: (v) async {
+                                    String value = titleController.text;
+                                    if (value.trim().isNotEmpty) {
+                                      //  updateNoteTitle from my note_editor.dart
+                                      await editor.updateNoteTitle(
+                                        //  get noteId passed in stateful widget
+                                        widget.noteId,
+                                        //  then update title
+                                        value.trim(),
+                                      );
+                                      setState(() {
+                                        noteTitle = value.trim();
+                                      });
+                                    }
+                                  },
+                                  onSubmitted: (v) async {
+                                    String value = titleController.text;
+                                    if (value.trim().isNotEmpty) {
+                                      //  updateNoteTitle from my note_editor.dart
+                                      await editor.updateNoteTitle(
+                                        //  get noteId passed in stateful widget
+                                        widget.noteId,
+                                        //  then update title
+                                        value.trim(),
+                                      );
+                                      setState(() {
+                                        noteTitle = value.trim();
+                                      });
+                                    }
+                                  },
+                                )
+                                : GestureDetector(
+                                  onTap: () => {
+                                    saveActiveRow()
+                                  },
+                                  child: Container(
+                                    child: Text(
+                                      noteTitle ?? "Untitled Note",
+                                      style: TextStyle(
+                                        color: AppColors.textMain,
+                                        fontSize: 30,
+                                        height: 1,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    )
+                                  ),
+                                );
                             },
-                          ),
+                          ),                          
                         ),
                         SizedBox(height: spacing),
                         //  LIVE LIST of ALL ROWS (TOPIC + INFO)
@@ -360,6 +409,9 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                               ),
                                               child: TextField(
                                                 //  bind to its own controller and focus
+                                                onTapOutside:(v){
+                                                  saveActiveRow();
+                                                },
                                                 controller: topicController,
                                                 focusNode: topicFocus,
                                                 textAlign: TextAlign.right,
@@ -431,6 +483,9 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                   Expanded(
                                                     child: TextField(
                                                       //  bind to its own controller and focus
+                                                      onTapOutside:(v){
+                                                        saveActiveRow();
+                                                      },
                                                       controller: infoController,
                                                       focusNode: infoFocus,
                                                       maxLines: null,
@@ -632,6 +687,13 @@ class _NoteEditorPage extends State<NoteEditorPage> {
       ),
     );
   }
+
+  
+  void setTitle(str){
+    setState((){
+      noteTitle = str;
+    });
+  }
 }
 
 //FRONTEND: Cornell Sheet
@@ -678,4 +740,5 @@ class CornellPaper extends CustomPainter {
         oldDelegate.lColor != lColor ||
         oldDelegate.dColor != dColor;
   }
+
 }

@@ -551,4 +551,11 @@ class _FlashcardPageState extends State<FlashcardPage> {
     blankController.dispose();
     super.dispose();
   }
+
+  
+  void setTitle(str){
+    setState((){
+      noteTitle = str;
+    });
+  }
 }
