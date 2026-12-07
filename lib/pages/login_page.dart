@@ -21,6 +21,7 @@ class LogApp extends StatelessWidget {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.hasData) {
+            userSettings.setUser(FirebaseAuth.instance.currentUser!);
             return Dashboard(userSettings: userSettings,);
           }
           return DummyLogin(userSettings: userSettings);
@@ -71,7 +72,7 @@ class _DummyLoginState extends State<DummyLogin> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,"Login"),
+      appBar: UiBuilder.appBarBuilder(this,"Login", disableMenu: true, disableBack: true),
       drawer: UiBuilder.drawerBuilder(this),
       body: Column(
         children: [

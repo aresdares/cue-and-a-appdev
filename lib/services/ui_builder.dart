@@ -7,155 +7,243 @@ import 'package:flutter/services.dart';
 import '../firebase_options.dart';
 import '../databases/database.dart';
 import '../services/note_editor.dart';
-
+import '../themes/colors.dart';
 
 
 class UiBuilder {
 
-  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch}){
-    List<Widget> titleWidgets = [Text(title)];
+  //updated by FRONTEND
+  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool disableMenu = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch,void Function()? forSort, String? sortBy, int? sortIndex}){
+    List<Widget> titleWidgets = [Text(
+      title, style: TextStyle(color: AppColors.textMain,fontSize: 28, fontWeight: FontWeight.w900)
+    )];
+
     if(accessNote){
       titleWidgets.add(noteTitleBuilder(caller));
     }
 
     List<Widget> leadingWidgets = [
-      Builder(
+      SizedBox(width: 8)
+    ];
+
+    if(!disableMenu){
+      leadingWidgets.add(Builder(
         builder: (context) {
           return menuButton(caller,context);
         },
-      )
-    ];
+      ));
+    }
     if(!disableBack){
       leadingWidgets.add(backButton(caller, caller.context));
     }
     if(enableSearch){
-      leadingWidgets.add(searchBar(inSearch!, onSearch));
+      leadingWidgets.add(searchBar(inSearch!, onSearch, forSort!,sortIndex!));
     }
 
     return AppBar(
+      backgroundColor: AppColors.bg,
+      surfaceTintColor: Colors.transparent, //FRONTEND: won't change a lot other than if we scroll beyond the appbar point
+      elevation: 0,
+      toolbarHeight: 85,
       title: Column(
+        mainAxisSize: MainAxisSize.min,
         children: titleWidgets
       ),
       centerTitle: true,
-      leadingWidth: 400,
+      leadingWidth: enableSearch ? 420 : 160,
       leading: Row(
         spacing: 20,
         children: leadingWidgets,
       ),
-      actions: <Widget>[
-        pfpButton()
-      ]
+      actions: caller.widget.userSettings.user != null ? <Widget>[
+        Padding(
+          padding: EdgeInsets.only(right: 24),
+          child: pfpButton(caller)
+        ),
+      ] : null,
+      bottom: PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 25),
+          child: Divider(
+            color: AppColors.borders,
+            height: 1,
+            thickness: 1),
+        )
+      )
     );
   }
 
+  //updated by FRONTEND (not final)
   static Drawer drawerBuilder(caller){
     return Drawer(
+      width: 340,
+      backgroundColor: AppColors.bg,
       child: ListView(
+        padding: EdgeInsets.zero,
         children:[
           DrawerHeader(
-            child: Text("Menu"),
+            decoration: BoxDecoration(
+              color: AppColors.tops,  
+            ),
+            child: Align(child: Text("Menu", 
+            style: TextStyle(
+              color: AppColors.textMain,
+              fontSize: 25,
+              fontWeight: FontWeight.w900))),
           ),
-          shuffleToggleButton(caller),
-          filterCheckBox(caller),
-          scoringMode(caller),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: Column(
+              children: [
+                shuffleToggleButton(caller),
+                filterCheckBox(caller),
+                Divider(color: AppColors.borders, height: 24),
+                scoringMode(caller),
+              ]
+            )
+          ),
+          
         ]
       )
     );
   }
 
-  // Note Title
+  // Note Title - updated by FRONTEND
   static Widget noteTitleText(text){
     return Text(
-      'Title: ${text}',
+      'Note: $text',
       style: TextStyle(
-        fontSize: 15 // ADJUST FOR FRONTEND
+        color: AppColors.borders,
+        fontSize: 15,
+        fontWeight: FontWeight.bold,
       )
     );
   }
 
-  // Menu Button
+  // Menu Button - updated by FRONTEND
   static Widget menuButton(caller, context){
-    return IconButton(
-      icon: const Icon(Icons.menu_rounded),
-      onPressed: () => caller.setState(() {
-        Scaffold.of(context).openDrawer();
-      })
+    return Material(
+      color: AppColors.tops,
+      elevation: 2,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => caller.setState(() {
+          Scaffold.of(context).openDrawer();
+        }),
+        child: SizedBox(
+          width: 50,
+          height: 50,
+          child: Icon(
+            Icons.menu_rounded,
+            color: AppColors.textMain,
+            size: 35),
+        )
+      )
     );
   }
 
 
-  // Back button meant for appbar
+  // Back button meant for appbar - updated by FRONTEND
   static Widget backButton(caller, context){
-    return IconButton(
-      icon: const Icon(Icons.arrow_back_rounded),
-      onPressed: () => caller.setState(() {
-        Navigator.pop(context);
-      })
+    return Container(
+      padding: EdgeInsets.only(left: 10),
+      decoration: BoxDecoration(
+        color: AppColors.forwardBlue,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Material(
+        color: AppColors.tops,
+        elevation: 2,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => caller.setState(() {
+            if (context.mounted){
+              Navigator.pop(context);
+            }
+          }),
+          child: SizedBox(
+            width: 50,
+            height: 50,
+            child: Icon(Icons.arrow_back_rounded,
+            color: AppColors.forwardBlue,
+            size: 35),
+          )
+        )
+      )
     );
   }
 
-  // PFP button meant for appbar
-  static Widget pfpButton(){
+  // PFP button meant for appbar - updated by FRONTEND
+  static Widget pfpButton(caller){
     return PopupMenuButton(
       onSelected: (value) {
           Authentication auth = Authentication();
-          auth.signOut(); //logout();
+          print(value);
+          caller.setState((){
+            print("logging out");
+            auth.signOut(); //logout();    
+            print(caller.widget.userSettings);
+            caller.widget.userSettings.clearUser();
+          });
       },
       itemBuilder: (BuildContext context) => <PopupMenuEntry>[
         const PopupMenuItem(
+          value: 1,
           child: ListTile(
             title: Text('Logout'),
           ),
         ),
       ],
-      child: const CircleAvatar(
-        radius: 24, // ADJUST FOR FRONTEND
-        backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
-        backgroundColor: Colors.grey,
-      ),
+      child: Material(
+        color: AppColors.tops,
+        elevation: 2,
+        shape: CircleBorder(),
+        child: const CircleAvatar(
+          radius: 24, // ADJUST FOR FRONTEND
+          backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
+          backgroundColor: Colors.grey,
+        ),
+      )
     );
   }
 
-
+  //updated by FRONTEND
   static Widget shuffleToggleButton(caller){
-    return SizedBox(
-      width:300, // ADJUST FOR FRONTEND
-      child:Row(
-        children: [
-          Checkbox(
-            value: caller.widget.userSettings.shuffle, 
-            onChanged: (bool? value) => caller.setState(() {
-              value ??= true;
-              caller.widget.userSettings.shuffle = value!; 
-            })
-          ),
-          Text("Shuffle flashcard/question order")
-        ],
-      ),
+    return CheckboxListTile(
+      activeColor: AppColors.forwardBlue,
+      title: Text("Shuffle flashcard/question order",
+      style: TextStyle(
+        color: AppColors.textMain,
+        fontSize: 15)),
+      value: caller.widget.userSettings.shuffle, 
+      onChanged: (bool? value) => caller.setState(() {
+        value ??= true;
+        caller.widget.userSettings.shuffle = value!; 
+      }),
     );
   }
 
-  
+  //updated by FRONTEND
   static Widget filterCheckBox(caller){
-    return SizedBox(
-      width:300, // ADJUST FOR FRONTEND
-      child:Row(
-        children: [
-          Checkbox(
-            value: caller.widget.userSettings.filterWords, 
-            onChanged: (bool? value) => caller.setState(() {
-              value ??= true;
-              caller.widget.userSettings.filterWords = value!; 
-            })
-          ),
-          Text("Only allow key nouns/verbs as blanks")
-        ],
-      ),
+    return CheckboxListTile(
+      activeColor: AppColors.forwardBlue,
+      title: Text("Only allow key nouns/verbs as blanks",
+      style: TextStyle(
+        color: AppColors.textMain,
+        fontSize: 15)),
+      value: caller.widget.userSettings.filterWords, 
+      onChanged: (bool? value) => caller.setState(() {
+        value ??= true;
+        caller.widget.userSettings.filterWords = value!; 
+      }),
     );
   }
 
   static Widget scoringMode(caller){
-    String text = "Track Progress: ";
+  String text = "Track Progress: ";
     text += caller.widget.userSettings.flashScoring?"ON":"OFF";
 
     return ElevatedButton(
@@ -165,7 +253,7 @@ class UiBuilder {
       child: Text(text));
   }
 
-  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch){
+  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch, void Function() forSort, int sortIndex){
     return Row(
       children: [
         SizedBox(
@@ -179,6 +267,12 @@ class UiBuilder {
         IconButton(
           onPressed: onSearch,
           icon: Icon(Icons.search)
+        ),
+        IconButton(
+          onPressed:(){
+            forSort();
+          },
+          icon: Icon(Icons.sort)
         )
       ],
     );
@@ -195,13 +289,13 @@ class UiBuilder {
     return StreamBuilder<Note>(
       //  streamNote from my note_editor.dart
       //  
-      stream: NoteEditor().streamNote(caller.widget.noteId),
+      stream: NoteEditor().streamNote(caller,caller.widget.noteId),
       //  builder boilerplate
       builder: (context,snapshot){
         if(!snapshot.hasData){
           return noteTitleText('Loading Title...');
         }
-        return noteTitleText('Title: ${snapshot.data!.title}');
+        return noteTitleText(snapshot.data!.title);
       },
     );
   }

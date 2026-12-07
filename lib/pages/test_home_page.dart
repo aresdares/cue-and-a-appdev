@@ -23,7 +23,7 @@ class _TestHomepageState extends State<TestHomepage> {
   @override
   Widget build(BuildContext context) {
 
-    uidController.text = widget.userSettings.uid!;
+    uidController.text = widget.userSettings.uid ?? "";
     noteIdController.text = noteId;
 
     return Scaffold(

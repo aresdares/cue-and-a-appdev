@@ -8,6 +8,8 @@ import '../databases/database.dart';
 import '../services/flashcards.dart';
 import '../services/ui_builder.dart';
 
+import '../themes/colors.dart';
+
 import '../main.dart';
 import 'dart:math';
 
@@ -103,47 +105,78 @@ class _FlashcardPageState extends State<FlashcardPage> {
 
   // ========== MODES ===========
 
-  // FLASHCARD FRONTEND
+  // FLASHCARD FRONTEND - updated by FRONTEND
   Widget flashCards(){
     return Scaffold(
+        backgroundColor: AppColors.bg,
         appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true),
         drawer: UiBuilder.drawerBuilder(this),
-        body: Center(
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
           child: Column(
-              spacing: 10,
-              children: [
-                quizTypeToggleButton(),
-                settingsButton(),
-                // Text("\n$cards"), // DEBUG
-                flashCardWidget(),
-                // Text("\n[DEBUG] score: ${cardContent[0].score}\n"), // DEBUG
-                wrongFlashCardButton(),
-                correctFlashCardButton(),
-              ],
-            )
-          )
-        
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  quizTypeToggleButton(),
+                  SizedBox(width: 15),
+                  settingsButton(),
+                ],
+              ),
+              Spacer(),
+              flipperWidget(),
+              Spacer(),
+              Divider(color: AppColors.borders),
+              SizedBox(height: 15),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  wrongFlashCardButton(),
+                  SizedBox(width: 50),
+                  correctFlashCardButton(),
+                ],
+              ),
+            ]
+          ),
+        ),
       );
   }
 
 
-  // QUIZ FRONTEND
+  // QUIZ FRONTEND - updated by FRONTEND
   Widget blanksQuiz(){
     return Scaffold(
-        appBar: UiBuilder.appBarBuilder(this,titleText),
+        backgroundColor: AppColors.bg,
+        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true),
         drawer: UiBuilder.drawerBuilder(this),
-        body: Center(
-        child:Column(
-              spacing: 10,
-            children: [
-              quizTypeToggleButton(),
-              settingsButton(),
-              // Text("\n$cards"), // DEBUG
-              Flashcard.blankInfo(this,cardContent[0].topic,cardContent[0].information),
-              // Text("\n[DEBUG] answer: ${blankedInfo[1]}, shuffle: ${widget.usersettings.shuffle}, filter: ${widget.usersettings.filterWords}, scoring: ${widget.usersettings.flashScoring}\n"), // DEBUG
-              checkAnswerButton(),
-            ],
-          
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
+          child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    quizTypeToggleButton(),
+                    SizedBox(width: 15),
+                    settingsButton(),
+                  ],
+                ),
+                Spacer(),
+                fibsWidget(),
+                Spacer(),
+                Divider(color: AppColors.borders),
+                SizedBox(height: 15),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    fibsInput(),
+                    SizedBox(width: 12),
+                    checkAnswerButton(),
+                  ],
+                ),
+                // Text("\n$cards"), // DEBUG
+                // Text("\n[DEBUG] answer: ${blankedInfo[1]}, shuffle: ${widget.usersettings.shuffle}, filter: ${widget.usersettings.filterWords}, scoring: ${widget.usersettings.flashScoring}\n"), // DEBUG
+              ],
         )
       )
     );
@@ -161,18 +194,26 @@ class _FlashcardPageState extends State<FlashcardPage> {
 
   // ========== WIDGETS ==========
 
-  // TOGGLE BUTTON
+  // TOGGLE BUTTON - updated by FRONTEND
   Widget quizTypeToggleButton(){
-    String buttonText = "F | [B]";
-    if(flashcard??widget.flashcard){
-      buttonText = "[F] | B";
-    }
-
-    return ElevatedButton(
-      onPressed: () => setState(() {
-        flashcard = !(flashcard??widget.flashcard);
-      }), 
-      child: Text(buttonText)
+    bool isFC = flashcard ?? widget.flashcard;
+    return ToggleButtons(
+      isSelected: [isFC, !isFC],
+      onPressed: (int index) {
+        setState(() {
+          if(index == 0) {flashcard = true;}
+          else {flashcard = false;}
+        });
+      },
+      borderRadius: BorderRadius.circular(25),
+      color: isFC ? AppColors.flashcards : AppColors.fibs,
+      fillColor: isFC ? AppColors.flashcards : AppColors.fibs,
+      selectedColor: AppColors.tops,
+      constraints: BoxConstraints(minHeight: 40, minWidth: 75),
+      children: [
+        Icon(Icons.style_outlined, size: 25),
+        Icon(Icons.edit_note_rounded, size: 25),
+      ]
     );
   }
 
@@ -193,59 +234,315 @@ class _FlashcardPageState extends State<FlashcardPage> {
     );
   }
 
-
-  // The Flashcard itself
-  Widget flashCardWidget(){
-    return ElevatedButton(
-      onPressed: () => setState(() {
-        if(!showtopic){
-          cardText = cardContent[0].topic;
-          showtopic = true;
-        } else {
-          cardText = cardContent[0].information;
-          showtopic = false;
-        }
-      }), 
-      child: Text(cardText)
+  // The Flashcard itself - updated by FRONTEND
+  Widget flashCardWidget(key,str){
+    return Container(
+      key: key,
+      child: Card(
+        color: AppColors.tops,
+        elevation: 5,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Container(
+          width: 720,
+          height: 390,
+          padding: EdgeInsets.all(20),
+          child: Column(
+            children: [
+              Text(
+                showtopic ? "TOPIC" : "CONTENT",
+                style: TextStyle(color: showtopic ? AppColors.flashcards : AppColors.borders, fontSize: 20, fontWeight: FontWeight.w900),
+              ),
+              Expanded(
+                child: Scrollbar(
+                  thumbVisibility: true,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            str,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: AppColors.textMain, fontSize: 35, fontWeight: FontWeight.bold),
+                          ),
+                        )
+                      )
+                    ]
+                  )
+                )
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("Click to ", style: TextStyle(fontSize: 15, color: AppColors.textMain)),
+                  Text("flip", style: TextStyle(fontSize: 15,fontWeight: FontWeight.bold, color: AppColors.forwardBlue)),
+                  Text(" the card", style: TextStyle(fontSize: 15, color: AppColors.textMain))
+                ]
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
+  Widget front(){
+    return flashCardWidget(ValueKey(false), cardContent[0].information);
+  }
+  
+  Widget back(){
+    return flashCardWidget(ValueKey(true), cardContent[0].topic);
+  }
 
-  // Button for getting a flashcard wrong
+  //The flip animation for flashcard widget
+  Widget flipperWidget() {
+    return GestureDetector(
+      onTap: switcht,
+      child: AnimatedSwitcher(
+        duration: Duration(milliseconds: 5000),
+        transitionBuilder: flipTransition,
+        layoutBuilder: (widget, list) => Stack(children: [widget!, ...list]),
+        switchInCurve: Curves.easeInOutCirc,
+        switchOutCurve: Curves.easeInOutCirc.flipped,
+        child: showtopic ? back() : front(),
+      )
+    );
+  }
+
+  void switcht(){
+    setState((){
+      showtopic = !showtopic;
+    });
+  }
+
+  Widget flipTransition(Widget widget, Animation<double> animation) {
+  final rotateAnim = Tween(begin: pi, end: 0.0).animate(animation);
+  return AnimatedBuilder(
+    animation: rotateAnim,
+    child: widget,
+    builder: (context, widget) {
+      final isUnder = (ValueKey(showtopic) != widget!.key);
+      var tilt = ((animation.value - 0.5).abs() - 0.5) * 0.003;
+      tilt *= isUnder ? -1.0 : 1.0;
+      final value = isUnder ? min(rotateAnim.value, pi / 2) : rotateAnim.value;
+      return Transform(
+        transform: Matrix4.rotationY(value)..setEntry(3,0,tilt),
+        alignment: Alignment.center,
+        child: widget,
+      );
+    },
+  );
+}
+
+  //FRONTEND: The "Card" of FIBS (experimental)
+    Widget fibsWidget() {
+    String topic = cardContent[0].topic;
+    String textBefore = blankedInfo[0].replaceFirst("$topic\n","");
+
+    return Container(
+      padding: EdgeInsets.only(left: 30),
+      decoration: BoxDecoration(
+        color: AppColors.fibs,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: AppColors.tops,
+        elevation: 5,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Container(
+          width: 720,
+          height: 390,
+          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              //NOTE: THIS PART IS EXPERIMENTAL! In case it breaks: Flashcard.blankInfo(this,cardContent[0].topic,cardContent[0].information),
+              Text(topic, style: TextStyle(color: AppColors.fibs, fontSize: 20, fontWeight: FontWeight.w900)),
+              SizedBox(height: 15),
+              Expanded(
+                child: Scrollbar(
+                  thumbVisibility: true,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              if(textBefore.isNotEmpty) Text(textBefore, style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.bold)),
+                              Container(
+                                width: 180,
+                                height: 50,
+                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                                decoration: BoxDecoration(
+                                  color: AppColors.tops,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: AppColors.fibs, width: 2),
+                                ),
+                                child: Center(
+                                  child: Text(blankController.text, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: AppColors.fibs, fontSize: 28, fontWeight: FontWeight.bold))
+                                )
+                              ),
+                              if(blankedInfo[2].isNotEmpty) Text(blankedInfo[2], style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.bold)),
+                            ]
+                          )
+                        )
+                      )
+                    ]
+                  )
+                )
+              ),
+            ]
+          )
+        ),
+      ),
+    );
+  }
+
+  //FRONTEND: FIB's answer bar
+  Widget fibsInput() {
+    return Container(
+      width: 280,
+      padding: EdgeInsets.only(left: 10),
+      decoration: BoxDecoration(
+        color: AppColors.fibs,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(right: 10),
+            child: Text("A", style: TextStyle(color: AppColors.tops, fontSize: 20, fontWeight: FontWeight.w900))
+          ),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.tops,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.fibs, width: 3),
+              ),
+              child: TextField(
+                controller: blankController,
+                onChanged: (value) {setState(() {});},
+                onSubmitted: (value) => Flashcard.checkBlank(this),
+                decoration: InputDecoration(
+                  hintText: "Answer",
+                  hintStyle: TextStyle(color: AppColors.textMain.withAlpha(85), fontWeight: FontWeight.bold),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                )
+              )
+            )
+          )
+        ],
+      )
+    );
+  }
+
+  // Button for getting a flashcard wrong - updated by FRONTEND
   Widget wrongFlashCardButton(){
     if(widget.userSettings.flashScoring){
-      return IconButton(
-        onPressed: () => Flashcard.nextContent(this,-1), 
-        icon: Icon(Icons.close_rounded)
-      );
+      return duoToneButton(
+        text: "Incorrect",
+        icon: Icons.close_rounded,
+        bg: AppColors.wrongRed,
+        accents: AppColors.wrongRedAccent,
+        fg: AppColors.tops,
+        onPressed: () => Flashcard.nextContent(this,-1));
     }else{
-      return IconButton(
-        onPressed: () => Flashcard.prevContent(this), 
-        icon: Icon(Icons.arrow_back_rounded)
-      );
+      return duoToneButton(
+        text: "Previous",
+        icon: Icons.arrow_back_rounded,
+        bg: AppColors.tops,
+        accents: AppColors.backwardGrange,
+        fg: AppColors.backwardGrange,
+        onPressed: () => Flashcard.prevContent(this));
     }
   }
 
-  // Button for getting a flashcard correct
+  // Button for getting a flashcard correct - updated by FRONTEND
   Widget correctFlashCardButton(){
     if(widget.userSettings.flashScoring){
-      return IconButton(
-        onPressed: () => Flashcard.nextContent(this,1), 
-        icon: Icon(Icons.check_rounded)
-      );
+      return duoToneButton(
+        text: "Correct",
+        icon: Icons.check_rounded,
+        bg: AppColors.flashcards,
+        accents: AppColors.correctGreenAccent,
+        fg: AppColors.tops,
+        onPressed: () => Flashcard.nextContent(this,1));
     }else{
-      return IconButton(
-        onPressed: () => Flashcard.nextContent(this,0), 
-        icon: Icon(Icons.arrow_forward_rounded)
-      );
+      return duoToneButton(
+        text: "Next",
+        icon: Icons.arrow_forward_rounded,
+        bg: AppColors.tops,
+        accents: AppColors.forwardBlue,
+        fg: AppColors.forwardBlue,
+        onPressed: () => Flashcard.nextContent(this,0));
     }
   }
 
-  // Button to check answer in blank
+  // Button to check answer in blank - updated by FRONTEND
   Widget checkAnswerButton(){
-    return ElevatedButton(
-      onPressed: () => Flashcard.checkBlank(this), 
-      child: Text("Check Answer")
+    return Container(
+      padding: EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        color: AppColors.fibs,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.bg,
+          foregroundColor: AppColors.fibs,
+          elevation: 2,
+          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        onPressed: () => Flashcard.checkBlank(this),
+        child: Icon(Icons.keyboard_return_rounded, size: 30),
+      )
+    );
+  }
+
+  // FRONTEND: Button-style
+  Widget duoToneButton({
+    required String text,
+    required IconData icon,
+    required Color bg,
+    required Color fg,
+    required Color accents,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      padding: EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: accents
+      ),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bg,
+          foregroundColor: fg,
+          elevation: 2,
+          padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 30),
+            SizedBox(width: 5),
+            Text(text,style: TextStyle(fontSize: 20,fontWeight: FontWeight.w900)),
+          ],
+        ),
+      )
     );
   }
 
@@ -253,5 +550,12 @@ class _FlashcardPageState extends State<FlashcardPage> {
   void dispose() {
     blankController.dispose();
     super.dispose();
+  }
+
+  
+  void setTitle(str){
+    setState((){
+      noteTitle = str;
+    });
   }
 }

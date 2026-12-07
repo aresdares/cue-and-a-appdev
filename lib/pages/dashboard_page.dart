@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import "package:appdev_project/pages/note_editor_page.dart";
 import "package:appdev_project/pages/notebook_page.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -6,6 +9,7 @@ import '../main.dart';
 import "../databases/database.dart";
 import '../services/ui_builder.dart';
 import '../services/dashboard.dart';
+import '../themes/colors.dart';
 
 import 'note_editor_page.dart';
 import 'flashcard_page.dart';
@@ -21,6 +25,9 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> {
   String? get userID => FirebaseAuth.instance.currentUser?.uid;
   TextEditingController search=TextEditingController();
+  bool keepSearched = false;
+  final List<String> sortingBy =['A-Z', 'Z-A', 'Date Created','Date Modified'];
+  int sortingByIndex=0;
   List<Note> noteList=[];
   List<Notebook> notebookList=[];
   DashboardUtil dashboardUtil=DashboardUtil();
@@ -54,22 +61,54 @@ class _DashboardState extends State<Dashboard> {
     setState(() {
       noteList=loadedNotes;
       notebookList=loadedNotebooks;
+      keepSearched=true;
+    });
+    sortBy();
+  }
+
+  void incrementSort() {//Increment index then sort
+    setState(() {
+      sortingByIndex = (sortingByIndex + 1) % sortingBy.length;
+    });
+    sortBy();
+  }
+
+  void sortBy() {
+    setState(() {
+      sortingByIndex;
+      switch (sortingByIndex) {
+        case 0: // A-Z
+          noteList.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+          notebookList.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+          break;
+        case 1: // Z-A
+          noteList.sort((a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
+          notebookList.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+          break;
+        case 2: // Newest (most recently created first)
+          noteList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+          notebookList.sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+          break;
+        case 3: // Newest (most recently modified first)
+          noteList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+          notebookList.sort((a, b) => b.dateModified.compareTo(a.dateModified));
+          break;  
+      }
     });
   }
 
   @override
   void initState() {
     super.initState();
-    generateNoteList();
-    generateNotebookList();
+    refreshDashboard();
   }
 
-  void refreshDashboard() {
+  void refreshDashboard() async{
     if (!mounted) return;
-    setState(() {
-      generateNotebookList();
-      generateNoteList();
-    });
+    await Future.wait([
+      generateNotebookList(),
+      generateNoteList()]);
+    sortBy();
   }
 
 //For generating the notes you see on dashboard
@@ -91,7 +130,7 @@ class _DashboardState extends State<Dashboard> {
   //For generating the notebooks you see on dashboard
   Future<void> generateNotebookList() async{
     notebookList.clear();
-    QuerySnapshot<Map<String, dynamic>> querySnapshot= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notebooks').get();
+    QuerySnapshot<Map<String, dynamic>> querySnapshot= await FirebaseFirestore.instance.collection('users').doc(widget.userSettings.uid).collection('notebooks').get();
     List<Notebook> loadedNotebooks=[];
     for (var doc in querySnapshot.docs){
       final data=doc.data();
@@ -104,82 +143,267 @@ class _DashboardState extends State<Dashboard> {
     });
   }
   
+  //updated by FRONTEND
+  Widget noteWidget(Note note, BuildContext context, UserSettings userSettings){
+    final matchedNotebook = note.notebookId != null ? notebookList.where((nb) => nb.id == note.notebookId).firstOrNull : null;
+    final Color? nbColor = matchedNotebook != null ? AppColors.getPalette(matchedNotebook.color).main : null;
+    return SizedBox(
+      width: 150,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        //spacing: 5,
+        children: [
+          if(matchedNotebook!=null)
+          Padding(
+            padding: EdgeInsets.only(bottom: 5),
+            child: Text(
+              "From ${matchedNotebook.name}",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: nbColor,
+                fontSize: 15,
+                fontWeight: FontWeight.bold
+              )
+            )
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            //spacing: 2,
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(15),
+                  onTap: () async {
+                    await Navigator.push(
+                      context, 
+                      MaterialPageRoute(
+                        builder: (context) => NoteEditorPage(noteId: note.id, userSettings: userSettings)
+                      )
+                    );
+                    if (keepSearched)
+                      searchFor();
+                    else
+                      refreshDashboard();
+                  },
+                  child: Container(
+                    height: 170,
+                    decoration: BoxDecoration(
+                      color: AppColors.tops,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.textMain.withAlpha(50), //FRONTEND: try with no alpha
+                          blurRadius: 8,
+                          offset: Offset(0, 4)
+                        )
+                      ]
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 24,
+                child: noteOptionsMenu(note)
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+          Padding(
+            padding: EdgeInsets.only(right: 25),
+            child: Column(
+              children: [
+                /*Text("From ${
+                    notebookList.firstWhere(
+                      (notebook) => notebook.id == note.notebookId,).name}",
+                  style: TextStyle(
+                    color: switch (notebookList.firstWhere((notebook) => notebook.id == note.notebookId,).color) { //Adjustable for Frontend
+                      "red" => Colors.red,
+                      "blue" => Colors.blue,
+                      "green" => Colors.green,
+                      "yellow" => Colors.yellow,
+                      _ => Colors.black,
+                    }
+                  ),
+                ),*/
+                Text(
+                  note.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textMain,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900
+                  )
+                ),
+                SizedBox(height: 5),
+                //FRONTEND: FC and FIB
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(5),
+                      onTap: ()=>{
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: userSettings, noteId: note.id, flashcard: true)))
+                      }, //empty for now
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.tops,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: AppColors.flashcards, width: 2)
+                        ),
+                        child: Icon(Icons.style_outlined, size: 23, color: AppColors.flashcards)
+                      ),
+                    ),
+                    SizedBox(width: 5),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(5),
+                      onTap: ()=>{
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: userSettings, noteId: note.id, flashcard: true)))
+                      }, //empty for now
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.tops, //no alpha
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: AppColors.fibs, width: 2)
+                        ),
+                        child: Icon(Icons.edit_note_rounded, size: 23, color: AppColors.fibs)
+                      ),
+                    ),
+                  ]
+                ),
+              ]
+            )
+          ),
+        ],
+      ),
+    );
+  }
+
+  //updated by FRONTEND
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: UiBuilder.appBarBuilder(this,"Dashboard",disableBack: true, enableSearch: true, inSearch: search, onSearch: searchFor),
+      appBar: UiBuilder.appBarBuilder(
+        this,
+        "Dashboard",
+        disableBack: true, 
+        enableSearch: true, inSearch: search,
+        onSearch: searchFor,
+        forSort: incrementSort,sortBy: sortingBy.elementAt(sortingByIndex%sortingBy.length),sortIndex: sortingByIndex
+      ),
       drawer: UiBuilder.drawerBuilder(this),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 30),//Expirement with padding to make them fit
-          child:Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 20,
+          padding: EdgeInsets.symmetric(horizontal: 40, vertical: 30),//Expirement with padding to make them fit
+          child:Wrap(
+            direction: Axis.horizontal,
+            spacing: 22,//Experiment with to fit
+            runSpacing: 30,//Experiment with to fit
+            alignment: WrapAlignment.start,
             children: [
-              SizedBox(
-                child: Wrap(
-                  direction: Axis.horizontal,
-                  spacing: 24,//Experiment with to fit
-                  runSpacing: 24,//Experiment with to fit
-                  alignment: WrapAlignment.start,
-                  children: [
-                    makerWidget(widget.userSettings),
-                    for (Notebook item in notebookList)
-                    IntrinsicWidth(
-                      child: NotebookWidget(notebook: item,userSettings: widget.userSettings,)
-                    ),
-                    for (Note item in noteList) 
-                    IntrinsicWidth(
-                      child: noteWidget(item)
-                    )
-                  ],
-                )
+              makerWidget(widget.userSettings),
+              for (Notebook item in notebookList)
+              IntrinsicWidth(
+                child: NotebookWidget(notebook: item,userSettings: widget.userSettings,)
+              ),
+              for (Note item in noteList) 
+              IntrinsicWidth(
+                child: noteWidget(item,context,widget.userSettings)
               )
             ],
-          ),
+          )
         ),
       )
     );
   }
 }
 
-//This is the New button with the add icon
+//This is the New button with the add icon - updated by FRONTEND
 Widget makerWidget(UserSettings userSettings){
-  return Column(
-    spacing: 5,
-    children: [
-      PopupMenuButton(
-        child: Container(
-          height: 100,
-          width: 80,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: Colors.grey,
-              width: 1
+  return SizedBox(
+    width: 150,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(right: 24),
+          child: PopupMenuButton(
+            color: AppColors.tops,
+            elevation: 5,
+            offset: Offset(50, 100),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+              side: BorderSide(color: AppColors.borders.withAlpha(90))
+            ),
+            itemBuilder: (BuildContext context)=><PopupMenuEntry>[
+              PopupMenuItem(
+                onTap: () {
+                  makeANotebook(context, userSettings);
+                },
+                child: Row(
+                  children: [
+                    Icon(Icons.book_rounded, color: AppColors.textMain, size: 20),
+                    SizedBox(width: 10),
+                    Text(
+                      "New Notebook",
+                      style: TextStyle(
+                        color: AppColors.textMain,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold
+                      )
+                    )
+                  ]
+                )
+              ),
+              PopupMenuItem(
+                onTap: (){
+                  makeANote(context);
+                },
+                child: Row(
+                  children: [
+                    Icon(Icons.description_outlined, color: AppColors.textMain, size: 20),
+                    SizedBox(width: 10),
+                    Text(
+                      "New Note",
+                      style: TextStyle(
+                        color: AppColors.textMain,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold
+                      )
+                    )
+                  ]
+                )
+              ),
+            ],
+            child: CustomPaint(
+              painter: NewPainter(main: AppColors.borders),
+              child: Container(
+                height: 170,
+                width: 150,
+                decoration: BoxDecoration(
+                  color: AppColors.newFill,
+                  borderRadius: BorderRadius.circular(15)
+                ),
+                child: Icon(Icons.add_rounded, color: AppColors.borders, size: 50)
+              )
             )
           ),
-          child: Icon(
-            Icons.add,
-            size: 50,
-          ),
         ),
-        itemBuilder: (BuildContext context)=><PopupMenuEntry>[
-          PopupMenuItem(
-            onTap: () {
-              makeANotebook(context, userSettings);
-            },
-            child: Text("New Notebook")
-          ),
-          PopupMenuItem(
-            onTap: (){
-              makeANote(context);
-            },
-            child: Text("New Note")
-          ),
-        ]
-      ),
-      Text("New..."),
-    ],
+        SizedBox(height: 10),
+        Text(
+          "New...",
+          style: TextStyle(
+            color: AppColors.borders,
+            fontSize: 15,
+            fontWeight: FontWeight.w900
+          )
+        )
+      ]
+    )
   );
 }
 
@@ -432,7 +656,7 @@ void makeANote(BuildContext context){
 }
 
 
-//Generates the widget for the notebooks
+//Generates the widget for the notebooks - updated by FRONTEND
 class NotebookWidget extends StatelessWidget {
   const NotebookWidget({
     super.key,
@@ -445,80 +669,218 @@ class NotebookWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: 5,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 2,
-          children: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: switch (notebook.color) { //Adjustable for Frontend
-                  "red" => Colors.red,
-                  "blue" => Colors.blue,
-                  "green" => Colors.green,
-                  "yellow" => Colors.yellow,
-                  _ => Colors.black,
-                }
+    final ColorPalette palette = AppColors.getPalette(notebook.color);
+
+    return SizedBox(
+      width: 150,
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(15),
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => NotebookPage(userSettings: userSettings,notebook: notebook),
+                      ),
+                    );
+                    final parentState = context.findAncestorStateOfType<_DashboardState>();
+                      if(parentState?.keepSearched??false)
+                        parentState?.searchFor();
+                      else
+                        parentState?.refreshDashboard();
+                    }, 
+                    child: Container(
+                      height: 170,
+                      decoration: BoxDecoration(
+                        color: palette.main,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.textMain.withAlpha(50),
+                            blurRadius: 8,
+                            offset: Offset(0, 4)
+                          )
+                        ]
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: nbCovers(notebook.color, palette)
+                      ),
+                    )
+                )
               ),
-              onPressed: () async{
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => NotebookPage(userSettings: userSettings,notebook: notebook),
-                  ),
-                );
-                final parentState = context.findAncestorStateOfType<_DashboardState>();
-                parentState?.refreshDashboard();
-              }, 
-              child: Text("Notebook")
-            ),
-            notebookOptions(notebook)
-          ],
-        ), 
-        Text(notebook.name),
-      ],
-    );
-  }
-}
-
-
-Widget noteWidget(Note note){
-  return Column(
-    spacing: 5,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 2,
-        children: [
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Note")
-          ),
-          noteOptionsMenu(note)
-        ],
-      ),
-      Text(note.title),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("FC")
-          ),
-          ElevatedButton(
-            onPressed: ()=>{}, 
-            child: Text("Quiz")
+              SizedBox(
+                width: 24,
+                child: notebookOptions(notebook)
+              )
+            ],
+          ), 
+          SizedBox(height: 10),
+          Padding(
+            padding: EdgeInsets.only(right: 25),
+            child: Text(
+              notebook.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: palette.main,
+                fontSize: 15,
+                fontWeight: FontWeight.w900
+              )
+            )
           )
         ],
       )
-    ],
+    );
+  }
+}
+//FRONTEND: Cover designs of notebooks (based on colors)
+Widget nbCovers(String color, ColorPalette palette) {
+  Widget specifics;
+  switch(color.toLowerCase()) {
+    case 'red':
+      specifics = Positioned(left: 30, right: 16, top: 22, height: 55,
+      child: Container(
+        decoration: BoxDecoration(
+          color: palette.accent,
+          borderRadius: BorderRadius.circular(5)
+        )
+      ));
+      break;
+
+    case 'blue':
+      specifics = Positioned(left: 30, right: 15, bottom: 15,
+      child: Column(
+        children: [
+          Container(
+            height: 9,
+            decoration: BoxDecoration(
+              color: palette.accent,
+              borderRadius: BorderRadius.circular(5)
+            )
+          ),
+          SizedBox(height: 6),
+          Container(
+            height: 9,
+            decoration: BoxDecoration(
+              color: palette.accent,
+              borderRadius: BorderRadius.circular(5)
+            )
+          ),
+          SizedBox(height: 6),
+          Container(
+            height: 9,
+            decoration: BoxDecoration(
+              color: palette.accent,
+              borderRadius: BorderRadius.circular(5)
+            )
+          ),
+        ]
+      ));
+      break;
+    
+    case 'yellow':
+      specifics = Positioned(right: 18, top: 0, bottom: 0, width: 25,
+      child: Container(color: palette.accent));
+      break;
+    
+    case 'green':
+      specifics = Positioned(right: 0, top: 72, width: 56, height: 30,
+      child: Container(
+        alignment: Alignment.centerLeft,
+        padding: EdgeInsets.only(left: 8),
+        decoration: BoxDecoration(
+          color: palette.accent,
+          borderRadius: BorderRadius.horizontal(left: Radius.circular(10))
+        ),
+        child: Container(
+          width: 15,
+          height: 15,
+          decoration: BoxDecoration(
+            color: palette.main,
+            shape: BoxShape.circle
+          )
+        )
+      ));
+      break;
+
+    case 'black':
+    default:
+      specifics = Positioned(left: 14, right: 0, top: 24, height: 45,
+      child: Container(color: palette.accent));
+      break;
+  }
+  return Stack(
+    children: [
+      Positioned.fill(
+        child: Container(
+          decoration: BoxDecoration(
+            color: palette.accent,
+            borderRadius: BorderRadius.circular(10)
+          )
+        )
+      ),
+      Positioned(left: 14, top: 0, right: 0, bottom: 0,
+      child: Container(
+        decoration: BoxDecoration(
+          color: palette.main,
+          borderRadius: BorderRadius.circular(10)
+        )
+      )),
+      specifics
+    ]
   );
 }
 
+class NewPainter extends CustomPainter {
+  final Color main;
+  final double strokeWidth;
+  final double dashWidth;
+  final double gap;
+  final double radius;
+  
+  NewPainter({
+    required this.main,
+    this.strokeWidth = 5.0, 
+    this.dashWidth = 7.0,
+    this.gap = 5.0,
+    this.radius = 15.0,
+  });
 
+  @override
+  void paint(Canvas c, Size s) {
+    final paint = Paint();
+    paint.color = main;
+    paint.strokeWidth = strokeWidth;
+    paint.style = PaintingStyle.stroke;
 
+    final rrect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, s.width, s.height),
+      Radius.circular(radius)
+    );
+    final path = Path()..addRRect(rrect);
+    for (final metric in path.computeMetrics()) {
+      double distance = 0.0;
+      while (distance < metric.length) {
+        final next = (distance + dashWidth).clamp(0.0, metric.length);
+        c.drawPath(metric.extractPath(distance, next), paint);  
+        distance += dashWidth + gap;
+      }
+    }
+  }
+   @override
+    bool shouldRepaint(covariant NewPainter oldDelegate) {
+      return oldDelegate.main != main ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.radius != radius;
+    }
+}
 Widget notebookOptions(Notebook notebook) {
   DashboardUtil dbUtil=DashboardUtil();
   return PopupMenuButton(
@@ -532,7 +894,10 @@ Widget notebookOptions(Notebook notebook) {
         onTap: () async {
           await dbUtil.copyNotebook(notebook);
           final parentState = context.findAncestorStateOfType<_DashboardState>();
-          parentState!.generateNotebookList();
+          if(parentState?.keepSearched??false)
+            parentState?.searchFor();
+          else
+            parentState?.refreshDashboard();
         },
         child: Text("Copy")
       ),
@@ -545,7 +910,10 @@ Widget notebookOptions(Notebook notebook) {
           await dbUtil.deleteNotebook(notebook.id);
           if (!context.mounted) return;
           final parentState = context.findAncestorStateOfType<_DashboardState>();
-          parentState?.generateNotebookList();
+          if(parentState?.keepSearched??false)
+            parentState?.searchFor();
+          else
+            parentState?.refreshDashboard();
         },
         child: Text("Delete")
       ),
@@ -628,7 +996,10 @@ void popupEditNotebook(BuildContext context, Notebook notebook){
                           await forDbUtil.updateNotebook(notebook.id, nameVal.text.trim(), color.name);
                           if (!thisIsEditContext.mounted) return;
                           final parentState = context.findAncestorStateOfType<_DashboardState>();
-                          parentState?.generateNotebookList();
+                          if(parentState?.keepSearched??false)
+                            parentState?.searchFor();
+                          else
+                            parentState?.refreshDashboard();
                           Navigator.pop(thisIsEditContext);
                         }, 
                         child: Text("Apply Changes")
@@ -766,7 +1137,10 @@ Widget noteOptionsMenu(Note note){
           onPressed: () {
               dbUtil.updateNote(note.id, note.title, null);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState?.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text("Untagged"),
         )
@@ -787,7 +1161,10 @@ Widget noteOptionsMenu(Note note){
             onPressed: () {
               dbUtil.updateNote(note.id, note.title, notebook.id);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState?.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text(
               nBName,
@@ -824,7 +1201,10 @@ Widget noteOptionsMenu(Note note){
             onPressed: () async {
               await dbUtil.copyNote(note);
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState!.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text("Copy")
           ),
@@ -837,7 +1217,10 @@ Widget noteOptionsMenu(Note note){
               await dbUtil.deleteNote(note.id);
               if (!context.mounted) return;
               final parentState = context.findAncestorStateOfType<_DashboardState>();
-              parentState?.generateNoteList();
+              if(parentState?.keepSearched??false)
+                parentState?.searchFor();
+              else
+                parentState?.refreshDashboard();
             },
             child: Text("Delete")
           ),

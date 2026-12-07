@@ -37,7 +37,9 @@ class Authentication {
   }
 
   Future<void> signOut() async {
+    print("in auth");
     await _auth.signOut();
+    print("logged out");
   }
 }
 

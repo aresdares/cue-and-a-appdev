@@ -18,25 +18,25 @@ Future<void> main() async {
 
   User? user = FirebaseAuth.instance.currentUser;
 
-  if (user == null) {
-    try {
-      UserCredential cred =
-          await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: 'rvtbc2006@gmail.com',
-        password: '12345678',
-      );
-      user = cred.user;
-    } catch (_) {
-      UserCredential cred =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: 'stephen_test@group4.com',
-        password: 'password123',
-      );
-      user = cred.user;
-    }
-  }
+  // if (user == null) {
+  //   try {
+  //     UserCredential cred =
+  //         await FirebaseAuth.instance.signInWithEmailAndPassword(
+  //       email: 'kmltestcreation1@gmail.com', // my credentials - KM
+  //       password: '123456',
+  //     );
+  //     user = cred.user;
+  //   } catch (_) {
+  //     UserCredential cred =
+  //         await FirebaseAuth.instance.createUserWithEmailAndPassword(
+  //       email: 'stephen_test@group4.com',
+  //       password: 'password123',
+  //     );
+  //     user = cred.user;
+  //   }
+  // }
   
-    print(user!.uid); // DEBUG
+    print(user != null ? user.uid : "no user"); // DEBUG
 
   final UserSettings userSettings = UserSettings(user: user);
   runApp(CueAndA(userSettings: userSettings));
@@ -67,13 +67,27 @@ class CueAndA extends StatelessWidget {
 }
 
 class UserSettings{
-  User user;
+  User? user;
   String? uid;
   bool shuffle = true;
   bool filterWords = true;
   bool flashScoring = true;
 
-  UserSettings({required this.user}){
+  UserSettings({this.user}){
+    if(user != null){
+      this.uid = user!.uid;
+    }
+  }
+
+  void setUser(User user){
+    print("setting user");
+    this.user = user;
     this.uid = user.uid;
+  }
+  
+  void clearUser(){
+    print("clearing user");
+    this.user = null;
+    this.uid = null;
   }
 }
