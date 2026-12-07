@@ -837,7 +837,7 @@ class NewPainter extends CustomPainter {
   
   NewPainter({
     required this.main,
-    this.strokeWidth = 5.0,
+    this.strokeWidth = 5.0, 
     this.dashWidth = 7.0,
     this.gap = 5.0,
     this.radius = 15.0,
