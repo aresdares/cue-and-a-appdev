@@ -993,7 +993,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                     );
 
                                                                     saveTopic(
-                                                                      value,
+                                                                      cleanedTopic,
                                                                       item.id,
                                                                     );
 
@@ -1203,8 +1203,8 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                           );
 
                                                                           saveInfo(
-                                                                            value,
-                                                                            item,
+                                                                            cleanedInfo,
+                                                                            item.id,
                                                                           );
                                                                           //  since we on diff row now,
                                                                           //  set active row id to: not this one
