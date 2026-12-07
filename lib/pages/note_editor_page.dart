@@ -335,6 +335,77 @@ class _NoteEditorPage extends State<NoteEditorPage> {
     }
   }
 
+  toggleList(TextEditingController controller) {
+    final text = controller.text;
+    int offset = controller.selection.start;
+    int cursorpos = controller.selection.end;
+    bool added = false;
+    bool removed = false;
+
+    final before = text.substring(0, offset);
+    var last ='\n'.allMatches(before).lastOrNull;
+    var linestart = last != null? last.end : 0;
+
+    print(linestart);
+      String newstr = "";
+    if (linestart!=offset){
+      if(text.substring(linestart,min(linestart+2,text.length)) == "- "){
+        newstr += text.substring(0,linestart);
+        newstr += text.substring(linestart+2,offset);
+        cursorpos -= 2;
+        removed = true;
+
+      }else{
+        newstr += text.substring(0,min(linestart,text.length));
+        newstr += "- ";
+        newstr += text.substring(linestart,offset);
+        cursorpos += 2;
+        added = true;
+      }
+    }else{
+      newstr = controller.selection.textBefore(text);
+    }
+
+    offset = controller.selection.start;
+
+    final select = controller.selection.textInside(text);
+    final lineRegex = RegExp(r'^.*$', multiLine: true);
+    final matches = lineRegex.allMatches(select);
+    final List<String> lines = matches.map((m) => m.group(0)!).toList();
+
+    String br = "";
+    if(removed || added){
+      lines.removeAt(0);
+      br = "\n";
+    }
+    for(final line in lines){
+      print("line: ${line}");
+      if(!removed && line.substring(0,min(line.length,2)) != "- "){
+        newstr += br+"- ";
+        cursorpos += 2;
+        added = true;
+        newstr += line;
+      }else{
+        if(!added && line.substring(0,min(line.length,2)) == "- "){
+          newstr += br+line.substring(2);
+          removed = true;
+        }
+        else{
+          newstr += br+line;
+        }
+      }
+      print("newstr: \n${newstr}");
+      br = "\n";
+    }
+
+    newstr += controller.selection.textAfter(text);
+    print("newstr: \n${newstr}");
+
+    
+    controller.text = newstr;
+    controller.selection = TextSelection.collapsed(offset: cursorpos);
+  }
+
   TextSpan formatText(text, {TextStyle? style}) {
     text = "${text}";
     final List<InlineSpan> children = [];
@@ -445,7 +516,12 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                       ),
                       constraints: BoxConstraints(),
                       padding: EdgeInsets.all(6),
-                      onPressed: () {},
+                      onPressed: () {
+                        if (topicFocus.hasFocus)
+                          toggleList(topicController);
+                        else if (infoFocus.hasFocus)
+                          toggleList(infoController);
+                      },
                     ),
                     Container(
                       height: 20,
@@ -835,6 +911,23 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                     toggleItalics(
                                                                       topicController,
                                                                     ),
+                                                                const SingleActivator(
+                                                                  LogicalKeyboardKey
+                                                                      .digit8,
+                                                                  control: true,
+                                                                ): () =>
+                                                                    toggleList(
+                                                                      topicController,
+                                                                    ),
+                                                                const SingleActivator(
+                                                                  LogicalKeyboardKey
+                                                                      .digit8,
+                                                                  meta: true,
+                                                                ): () =>
+                                                                    toggleList(
+                                                                      topicController,
+                                                                    ),
+                                                              
                                                               },
                                                               child: TextField(
                                                                 //  bind to its own controller and focus
@@ -1034,6 +1127,23 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                           toggleItalics(
                                                                             infoController,
                                                                           ),
+                                                                        const SingleActivator(
+                                                                  LogicalKeyboardKey
+                                                                      .digit8,
+                                                                  control: true,
+                                                                ): () =>
+                                                                    toggleList(
+                                                                      infoController,
+                                                                    ),
+                                                                const SingleActivator(
+                                                                  LogicalKeyboardKey
+                                                                      .digit8,
+                                                                  meta: true,
+                                                                ): () =>
+                                                                    toggleList(
+                                                                      infoController,
+                                                                    ),
+                                                              
                                                                     },
                                                                     child: TextField(
                                                                       //  bind to its own controller and focus
