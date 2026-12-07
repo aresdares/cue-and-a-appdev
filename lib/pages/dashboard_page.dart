@@ -257,13 +257,13 @@ class _DashboardState extends State<Dashboard> {
                         ]
                       ),
                       child: InkWell(
-                        onTap: ()=>{
-                          Navigator.push(
+                        onTap: () async {
+                          await Navigator.push(
                             context,
                             MaterialPageRoute<void>(
                               builder: (context) => FlashcardPage(userSettings: widget.userSettings, noteId: note.id, flashcard: true),
                             ),
-                          )
+                          );
                         }, //empty for now
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
@@ -292,13 +292,13 @@ class _DashboardState extends State<Dashboard> {
                         ]
                       ),
                       child: InkWell(
-                        onTap: ()=>{
-                          Navigator.push(
+                        onTap: () async {
+                          await Navigator.push(
                             context,
                             MaterialPageRoute<void>(
                               builder: (context) => FlashcardPage(userSettings: widget.userSettings, noteId: note.id, flashcard: false),
                             ),
-                          )
+                          );
                         }, //empty for now
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
@@ -325,6 +325,7 @@ class _DashboardState extends State<Dashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.bg,
       appBar: UiBuilder.appBarBuilder(
         this,
         "Dashboard",
@@ -1631,7 +1632,7 @@ void popupDetailsNote(BuildContext context, Note note){
               detailStamp(
                 label: "Notebook ID:",
                 pairWidget: Text(
-                  "${note.notebookId }",
+                  (note.notebookId) == null ? "No Notebook" : "${note.notebookId}",
                   style: TextStyle(color: AppColors.textMain, fontSize: 16)
                 )
               ),
@@ -1707,7 +1708,7 @@ Widget noteOptionsMenu(Note note){
     surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
     elevation: WidgetStatePropertyAll(3),
-    maximumSize: WidgetStatePropertyAll(Size(200, 200)),
+    maximumSize: WidgetStatePropertyAll(Size(double.infinity, 200)),
     shape: WidgetStatePropertyAll(RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(15),
       side: BorderSide(color: AppColors.borders.withAlpha(90))
