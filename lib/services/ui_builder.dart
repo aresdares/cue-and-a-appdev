@@ -17,6 +17,7 @@ class UiBuilder {
     String title, {
     bool accessNote = false,
     bool disableMenu = false,
+//disableBack needed for root dashboard or else it breaks
     bool disableBack = false,
     bool enableSearch = false,
     TextEditingController? inSearch,
@@ -357,8 +358,10 @@ static void confirmUser(BuildContext context, bool changePassword){
                               }
                             }
                             ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                            //Double popping to go back to root widget
                             Navigator.pop(thisIsEditContext);
                             Navigator.pop(thisIsEditContext);
+                            //Pls reco something better
                             await Future.delayed(Duration(seconds: 5));
                             ScaffoldMessenger.of(context).clearSnackBars();
                           },
@@ -366,8 +369,10 @@ static void confirmUser(BuildContext context, bool changePassword){
                         ),
                         ElevatedButton(
                           onPressed: () {
+                            //Double popping to go back to root widget
                             Navigator.pop(thisIsEditContext);
                             Navigator.pop(thisIsEditContext);
+                            //Pls reco something better
                           },
                           child: Text("Cancel"),
                         ),

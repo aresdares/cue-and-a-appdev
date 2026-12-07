@@ -689,6 +689,7 @@ class NotebookWidget extends StatelessWidget {
                       ),
                     );
                     final parentState = context.findAncestorStateOfType<_DashboardState>();
+                    //Feels like a bandaid solution but it works
                       if(parentState?.keepSearched??false)
                         parentState?.searchFor();
                       else
