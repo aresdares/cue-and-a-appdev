@@ -56,7 +56,7 @@ class CueAndA extends StatelessWidget {
       title: "Cue and A",
       initialRoute: "/",
       routes: {
-        "/": (context) => TestHomepage(userSettings: userSettings,),
+        "/": (context) => TestHomepage(userSettings: userSettings,),//Remove and reroute login before submission
         "/login": (context) => LogApp(userSettings: userSettings),
         "/dashboard": (context) => Dashboard(userSettings: userSettings,), // DASHBOARD
         "/editor": (context) => NoteEditorPage(userSettings: userSettings, noteId: "pVAR4EdsMejEHzWoqihN"), // NOTE EDITOR
