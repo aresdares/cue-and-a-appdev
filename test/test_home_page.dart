@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../pages/note_editor_page.dart';
-import '../pages/flashcard_page.dart';
-import '../services/ui_builder.dart';
-import '../main.dart';
+import '../lib/pages/note_editor_page.dart';
+import '../lib/pages/flashcard_page.dart';
+import '../lib/services/ui_builder.dart';
+import '../lib/main.dart';
 
 class TestHomepage extends StatefulWidget {
   const new({super.key, required this.userSettings});

@@ -1,14 +1,6 @@
-import 'package:appdev_project/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../firebase_options.dart';
 import '../databases/database.dart';
-import './ui_builder.dart';
-
-import '../main.dart';
-import 'dart:math';
 
 class Flashcard{
 
