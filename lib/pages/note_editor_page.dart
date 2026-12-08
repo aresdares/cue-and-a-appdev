@@ -1046,6 +1046,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                 ),
                                                               )
                                                             : Text.rich(
+                                                              textAlign: TextAlign.right,
                                                                 // TextSpan(text:item.topic))
                                                                 formatText(
                                                                   item.topic,
