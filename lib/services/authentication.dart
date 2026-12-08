@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../databases/database.dart';
+import './dashboard.dart';
 
 //Instantiate after calling await FireBase.initializeApp() so it functions properly
 
@@ -12,10 +15,13 @@ class Authentication {
 //Basic auth methods
   Future<UserCredential> signIn({required String email, required String password}) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      UserCredential usercred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+
+      return usercred;
+
     } on FirebaseAuthException{
       rethrow;
     }
@@ -23,10 +29,19 @@ class Authentication {
 
   Future<UserCredential> signUp({required String email, required String password}) async {
     try {
-      return await _auth.createUserWithEmailAndPassword(
+      UserCredential userCred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+
+      String newNoteId=await DashboardUtil().createNote("Welcome to Cue&A! 🥳", notebookId: null);
+      QuerySnapshot<Map<String, dynamic>> contents= await FirebaseFirestore.instance.collection('users').doc("welcome").collection('notes').doc("HCO1R8wg5R9ooiedUbSC").collection('contents').where('noteId', isEqualTo: "HCO1R8wg5R9ooiedUbSC").get();
+      for (var content in contents.docs){
+        final data=content.data();
+        await DashboardUtil().createContent(data['topic'], data['information'], newNoteId,data['position']);
+      }
+
+      return userCred;
     } on FirebaseAuthException {
       rethrow;
     }
@@ -89,6 +104,3 @@ class Authentication {
     return false;
   }
 }
-
-
-

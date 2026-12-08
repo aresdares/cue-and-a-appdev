@@ -23,8 +23,8 @@ class DashboardUtil {
     return referenceObj.id;
   }
 
-  Future<String> createContent(String topic, String information, String noteId,) async{
-    ContentItem content=ContentItem(id: "", noteId: noteId, topic: topic, information: information);
+  Future<String> createContent(String topic, String information, String noteId, int position) async{
+    ContentItem content=ContentItem(id: "", noteId: noteId, topic: topic, information: information, position: position);
     
     DocumentReference referenceObj= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notes').doc(noteId).collection('contents').add(content.toMap());
 
@@ -67,7 +67,7 @@ class DashboardUtil {
     QuerySnapshot<Map<String, dynamic>> contents= await FirebaseFirestore.instance.collection('users').doc(userID).collection('notes').doc(note.id).collection('contents').where('noteId', isEqualTo: note.id).get();
     for (var content in contents.docs){
       final data=content.data();
-      await createContent(data['topic'], data['information'], newNoteId);
+      await createContent(data['topic'], data['information'], newNoteId,data['position']);
     }
   }
 

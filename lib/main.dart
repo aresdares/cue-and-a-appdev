@@ -1,6 +1,5 @@
 import 'package:appdev_project/pages/dashboard_page.dart';
 import 'package:appdev_project/pages/note_editor_page.dart';
-import 'package:appdev_project/pages/test_home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,24 +17,6 @@ Future<void> main() async {
 
   User? user = FirebaseAuth.instance.currentUser;
 
-  // if (user == null) {
-  //   try {
-  //     UserCredential cred =
-  //         await FirebaseAuth.instance.signInWithEmailAndPassword(
-  //       email: 'kmltestcreation1@gmail.com', // my credentials - KM
-  //       password: '123456',
-  //     );
-  //     user = cred.user;
-  //   } catch (_) {
-  //     UserCredential cred =
-  //         await FirebaseAuth.instance.createUserWithEmailAndPassword(
-  //       email: 'stephen_test@group4.com',
-  //       password: 'password123',
-  //     );
-  //     user = cred.user;
-  //   }
-  // }
-  
     print(user != null ? user.uid : "no user"); // DEBUG
 
   final UserSettings userSettings = UserSettings(user: user);
@@ -56,11 +37,7 @@ class CueAndA extends StatelessWidget {
       title: "Cue and A",
       initialRoute: "/",
       routes: {
-        "/": (context) => TestHomepage(userSettings: userSettings,),//Remove and reroute login before submission
-        "/login": (context) => LogApp(userSettings: userSettings),
-        "/dashboard": (context) => Dashboard(userSettings: userSettings,), // DASHBOARD
-        "/editor": (context) => NoteEditorPage(userSettings: userSettings, noteId: "pVAR4EdsMejEHzWoqihN"), // NOTE EDITOR
-        "/flashcards": (context) => FlashcardPage(userSettings: userSettings, noteId: "pVAR4EdsMejEHzWoqihN", flashcard: true), // FLASHCARDS
+        "/": (context) => LogApp(userSettings: userSettings),
       }
     );
   }
@@ -84,7 +61,7 @@ class UserSettings{
     this.user = user;
     this.uid = user.uid;
   }
-  
+
   void clearUser(){
     print("clearing user");
     this.user = null;
