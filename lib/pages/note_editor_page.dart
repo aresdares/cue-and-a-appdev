@@ -444,10 +444,6 @@ class _NoteEditorPage extends State<NoteEditorPage> {
 
   //  BUILD METHOD - updated by FRONTEND (taking my lifeforce rn)
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-    final TextEditingController searchController = TextEditingController();
-=======
->>>>>>> b448a139dd6e90344135777abef95d0f918429b4
     const double spacing = 30.0;
     double leftColWidth = (MediaQuery.sizeOf(context).width < 600)?120:210.0;
     final Color activeOverlay = AppColors.forwardBlue.withAlpha(50);
