@@ -690,7 +690,7 @@ static void confirmUser(BuildContext context, bool changePassword){
           borderRadius: BorderRadius.circular(10),
           child: Container(
             height: (MediaQuery.sizeOf(context).width < 600)?40:50,
-            width: (MediaQuery.sizeOf(context).width < 600)?140.0:(MediaQuery.sizeOf(context).width < 800)?200:300.0,
+            width: (MediaQuery.sizeOf(context).width < 600)?140.0:300.0,
             padding: EdgeInsets.only(left: 14, right: 6),
             decoration: BoxDecoration(
               color: AppColors.tops,
