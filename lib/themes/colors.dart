@@ -27,6 +27,8 @@ class AppColors {
   static const Color wrongRedAccent = Color(0xFF8C363C);
   static const Color correctGreenAccent = Color(0xFF114D39);
   static const Color backwardGrange = Color(0xFF9E988E);
+  static const Color addLightBlue = Color(0xFFEEF4FF);
+  static const Color borderSkyBlue = Color(0xFF8BAEF8);
 
   static const Map<String, ColorPalette> nbThemes = {
     'black': ColorPalette(
