@@ -72,7 +72,7 @@ class UiBuilder {
     }
 
     List<Widget> leadingWidgets = [
-      SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?8:3)
+      SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:3)
     ];
 
     if (!disableMenu) {
@@ -89,7 +89,7 @@ class UiBuilder {
     }
 
     double computedLead = (MediaQuery.sizeOf(caller.context).width < 600)?5:16;
-    if (!disableMenu) computedLead += (MediaQuery.sizeOf(caller.context).width < 600)?70/1.5:70;
+    if (!disableMenu) computedLead += (MediaQuery.sizeOf(caller.context).width < 600)?44:70;
     if (!disableBack) computedLead += (MediaQuery.sizeOf(caller.context).width < 600)?80/1.5:80;
     //if (enableSearch) computedLead += 285;
 
@@ -116,10 +116,14 @@ class UiBuilder {
           SizedBox(width: 15)
 =======
           searchBar(inSearch ?? TextEditingController(), onSearch, forSort,sortIndex ?? 0,caller.context, hintText: accessNote ? "Find in $title..." : ''),
+<<<<<<< HEAD
           SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:15)
 >>>>>>> cd181e08bc22a95e3b69565d42bc42ea88f11d68
+=======
+          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?4:15)
+>>>>>>> fb20cf125c312c890b19f876216f6df9c7171e55
         ],
-        SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:20),
+        SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?4:20),
         if (accessNote && !hideStudyAccess && caller.widget is! FlashcardPage)...[
           quickAccessStudyButton(
             caller,
@@ -223,8 +227,8 @@ class UiBuilder {
           Scaffold.of(context).openDrawer();
         }),
         child: SizedBox(
-          width: (MediaQuery.sizeOf(caller.context).width < 600)?50/1.5:50,
-          height: (MediaQuery.sizeOf(caller.context).width < 600)?50/1.5:50,
+          width: (MediaQuery.sizeOf(caller.context).width < 600)?32:50,
+          height: (MediaQuery.sizeOf(caller.context).width < 600)?32:50,
           child: Icon(Icons.menu_rounded, color: AppColors.textMain, size: (MediaQuery.sizeOf(caller.context).width < 600)?35/1.5:35),
         ),
       ),
@@ -234,7 +238,7 @@ class UiBuilder {
   // Back button meant for appbar - updated by FRONTEND
   static Widget backButton(caller, context, {double size = 50}){
     return Container(
-      padding: EdgeInsets.only(left: 10),
+      padding: EdgeInsets.only(left: (MediaQuery.sizeOf(caller.context).width < 600)?6:10),
       decoration: BoxDecoration(
         color: AppColors.forwardBlue,
         borderRadius: BorderRadius.circular(10),
@@ -258,8 +262,8 @@ class UiBuilder {
             }
           }),
           child: SizedBox(
-            width: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5:size,
-            height: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5:size,
+            width: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5625:size,
+            height: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5625:size,
             child: Icon(Icons.arrow_back_rounded,
             color: AppColors.forwardBlue,
             size: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5:size * 0.62),
@@ -401,44 +405,86 @@ static void confirmUser(BuildContext context, bool changePassword){
                   children: [
                     Text(
                       "Confirm User Credentials",
-                      style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900)
+                      style: TextStyle(color: AppColors.textMain, fontSize: (MediaQuery.sizeOf(context).width < 600)?20:25, fontWeight: FontWeight.w900)
                     ),
                     SizedBox(height: 20),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 175,
-                          child: Text(
-                            "Confirm Password:",
-                            style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                    if((MediaQuery.sizeOf(context).width < 600))
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children:[ 
+                                Text(
+                                "Confirm Password:",
+                                style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                              )
+                            ]
+                          ),
+                          Container(
+                            child: TextField(
+                              obscureText: true,
+                              controller: textVal,
+                              style: TextStyle(color: AppColors.textMain, fontSize: 16),
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
+                                ),
+                                isDense: true,
+                                filled: true,
+                                fillColor: AppColors.newFill,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+                              ),
+                            )
                           )
-                        ),
-                        Expanded(
-                          child: TextField(
-                            controller: textVal,
-                            style: TextStyle(color: AppColors.textMain, fontSize: 16),
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                        ]
+                      ),
+                    if(!(MediaQuery.sizeOf(context).width < 600))
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 175,
+                            child: Text(
+                              "Confirm Password:",
+                              style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                            )
+                          ),
+                          Expanded(
+                            child: TextField(
+                              obscureText: true,
+                              controller: textVal,
+                              style: TextStyle(color: AppColors.textMain, fontSize: 16),
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
+                                ),
+                                isDense: true,
+                                filled: true,
+                                fillColor: AppColors.newFill,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
-                              ),
-                              isDense: true,
-                              filled: true,
-                              fillColor: AppColors.newFill,
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
-                            ),
+                            )
                           )
-                        )
-                      ]
-                    ),
+                        ]
+                      ),
                     SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -531,41 +577,82 @@ static void confirmUser(BuildContext context, bool changePassword){
                       style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900)
                     ),
                     SizedBox(height: 20),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 150,
-                          child: Text(
-                            "New ${(changePassword)?"Password":"Email"}: ",
-                            style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                    if((MediaQuery.sizeOf(context).width < 600))
+                      Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                "New ${(changePassword)?"Password":"Email"}: ",
+                                style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                              )
+                            ]
+                          ),
+                          Container(
+                            child: TextField(
+                              obscureText: changePassword,
+                              controller: textVal,
+                              style: TextStyle(color: AppColors.textMain, fontSize: 16),
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
+                                ),
+                                isDense: true,
+                                filled: true,
+                                fillColor: AppColors.newFill,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+                              ),
+                            )
                           )
-                        ),
-                        Expanded(
-                          child: TextField(
-                            controller: textVal,
-                            style: TextStyle(color: AppColors.textMain, fontSize: 16),
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                        ]
+                      ),
+                    if(!(MediaQuery.sizeOf(context).width < 600))
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 150,
+                            child: Text(
+                              "New ${(changePassword)?"Password":"Email"}: ",
+                              style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                            )
+                          ),
+                          Expanded(
+                            child: TextField(
+                              obscureText: changePassword,
+                              controller: textVal,
+                              style: TextStyle(color: AppColors.textMain, fontSize: 16),
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
+                                ),
+                                isDense: true,
+                                filled: true,
+                                fillColor: AppColors.newFill,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
-                              ),
-                              isDense: true,
-                              filled: true,
-                              fillColor: AppColors.newFill,
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
-                            ),
+                            )
                           )
-                        )
-                      ]
-                    ),
+                        ]
+                      ),
                     SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -630,7 +717,9 @@ static void confirmUser(BuildContext context, bool changePassword){
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          onPressed: () => Navigator.popUntil(thisIsEditContext, (route) => route.isFirst), //FRONTEND: maybe this is a better one??
+                          onPressed: (){
+                            Navigator.pop(thisIsEditContext);
+                          },
                           child: Icon(Icons.close_rounded, size: 30)
                         )),
                       ],
@@ -711,7 +800,7 @@ static void confirmUser(BuildContext context, bool changePassword){
           borderRadius: BorderRadius.circular(10),
           child: Container(
             height: (MediaQuery.sizeOf(context).width < 600)?40:50,
-            width: (MediaQuery.sizeOf(context).width < 600)?100.0:300.0,
+            width: (MediaQuery.sizeOf(context).width < 600)?120.0:300.0,
             padding: EdgeInsets.only(left: 14, right: 6),
             decoration: BoxDecoration(
               color: AppColors.tops,
@@ -736,22 +825,25 @@ static void confirmUser(BuildContext context, bool changePassword){
                 ),
                 Container(
                   width: 2,
-                  height: 35,
+                  height: (MediaQuery.sizeOf(context).width < 600)?24:35,
                   color: AppColors.borders.withAlpha(90)
                 ),
-                SizedBox(width: 5),
+                SizedBox(width: (MediaQuery.sizeOf(context).width < 600)?2:4),
                 IconButton(
                   onPressed: onSearch,
-                  padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width < 600)?2:8),
+                  padding: EdgeInsets.symmetric(vertical: 4, horizontal: 6),
                   constraints: BoxConstraints(),
-                  icon: Icon(Icons.search_rounded, color: AppColors.textMain, size: (MediaQuery.sizeOf(context).width < 600)?25:30)
+                  style: ButtonStyle(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap, 
+                  ),
+                  icon: Icon(Icons.search_rounded, color: AppColors.textMain, size: (MediaQuery.sizeOf(context).width < 600)?16:24)
                 ),
               ]
             )
           )
         ),
         if (forSort != null)...[
-          SizedBox(width: (MediaQuery.sizeOf(context).width < 600)?6:10),
+          SizedBox(width: (MediaQuery.sizeOf(context).width < 600)?4:10),
           Material(
             color: AppColors.tops,
             elevation: 2,
