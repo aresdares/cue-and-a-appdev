@@ -55,7 +55,6 @@ class _FlashcardPageState extends State<FlashcardPage> {
   String msg = "";
   Color flash = Colors.transparent;
 
-
   // DEBUG VARS
   String cards = "";
 
@@ -98,23 +97,36 @@ class _FlashcardPageState extends State<FlashcardPage> {
     if (msg.isEmpty) {
       print("message");
       return const CircularProgressIndicator();
-    }else{
+    } else {
       return Container(
         width: 300,
         height: 200,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.forwardBlue.withAlpha(75), width: 3)
+          border: Border.all(
+            color: AppColors.forwardBlue.withAlpha(75),
+            width: 3,
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.folder_off_outlined, color: AppColors.forwardBlue, size: 80),
-            Text(msg,
-            style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold))
+            Icon(
+              Icons.folder_off_outlined,
+              color: AppColors.forwardBlue,
+              size: 80,
+            ),
+            Text(
+              msg,
+              style: TextStyle(
+                color: AppColors.textMain,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
-        )
+        ),
       );
     }
   }
@@ -124,36 +136,37 @@ class _FlashcardPageState extends State<FlashcardPage> {
   // FLASHCARD FRONTEND - updated by FRONTEND
   Widget flashCards() {
     return Scaffold(
-        backgroundColor: AppColors.bg,
-        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true,hideStudyAccess: true),
-        drawer: UiBuilder.drawerBuilder(this),
-        body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  quizTypeToggleButton(),
-                  SizedBox(width: 15),
-                  settingsButton(),
-                ],
-              ),
-              Spacer(),
-              flipperWidget(),
-              Spacer(),
-              Divider(color: AppColors.borders),
-              SizedBox(height: 15),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: (MediaQuery.sizeOf(context).width < 600)?20:50,
-                children: [
-                  wrongFlashCardButton(),
-                  correctFlashCardButton(),
-                ],
-              ),
-            ]
-          ),
+      backgroundColor: AppColors.bg,
+      appBar: UiBuilder.appBarBuilder(
+        this,
+        titleText,
+        accessNote: true,
+        hideStudyAccess: true,
+      ),
+      drawer: UiBuilder.drawerBuilder(this),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                quizTypeToggleButton(),
+                SizedBox(width: 15),
+                settingsButton(),
+              ],
+            ),
+            Spacer(),
+            flipperWidget(),
+            Spacer(),
+            Divider(color: AppColors.borders),
+            SizedBox(height: 15),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: (MediaQuery.sizeOf(context).width < 600) ? 20 : 50,
+              children: [wrongFlashCardButton(), correctFlashCardButton()],
+            ),
+          ],
         ),
       ),
     );
@@ -170,37 +183,29 @@ class _FlashcardPageState extends State<FlashcardPage> {
         hideStudyAccess: true,
       ),
       drawer: UiBuilder.drawerBuilder(this),
-      body: 
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 15,
-                  children: [
-                    quizTypeToggleButton(),
-                    settingsButton(),
-                  ],
-                ),
-                Spacer(),
-                fibsWidget(),
-                Spacer(),
-                Divider(color: AppColors.borders),
-                SizedBox(height: (MediaQuery.sizeOf(context).width < 600)?5:15),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    fibsInput(),
-                    SizedBox(width: 12),
-                    checkAnswerButton(),
-                  ],
-                ),
-                // Text("\n$cards"), // DEBUG
-                // Text("\n[DEBUG] answer: ${blankedInfo[1]}, shuffle: ${widget.usersettings.shuffle}, filter: ${widget.usersettings.filterWords}, scoring: ${widget.usersettings.flashScoring}\n"), // DEBUG
-              ],
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 15,
+              children: [quizTypeToggleButton(), settingsButton()],
             ),
-          ),
+            Spacer(),
+            fibsWidget(),
+            Spacer(),
+            Divider(color: AppColors.borders),
+            SizedBox(height: (MediaQuery.sizeOf(context).width < 600) ? 5 : 15),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [fibsInput(), SizedBox(width: 12), checkAnswerButton()],
+            ),
+            // Text("\n$cards"), // DEBUG
+            // Text("\n[DEBUG] answer: ${blankedInfo[1]}, shuffle: ${widget.usersettings.shuffle}, filter: ${widget.usersettings.filterWords}, scoring: ${widget.usersettings.flashScoring}\n"), // DEBUG
+          ],
+        ),
+      ),
     );
   }
 
@@ -370,19 +375,19 @@ class _FlashcardPageState extends State<FlashcardPage> {
     );
   }
 
-double answerMeasure(String text, TextStyle style) {
-  final tPaint = TextPainter(
-    text: TextSpan(text: text, style: style),
-    maxLines: 1,
-    textDirection: TextDirection.ltr,
-  )..layout();
-  return tPaint.width;
-}
+  double answerMeasure(String text, TextStyle style) {
+    final tPaint = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    return tPaint.width;
+  }
 
   //FRONTEND: The "Card" of FIBS (experimental)
   Widget fibsWidget() {
     String topic = cardContent[0].topic;
-    String textBefore = blankedInfo[0].replaceFirst("$topic\n","");
+    String textBefore = blankedInfo[0].replaceFirst("$topic\n", "");
     String properAnswer = blankedInfo[1];
     String textAfter = blankedInfo[2];
 
@@ -392,12 +397,10 @@ double answerMeasure(String text, TextStyle style) {
       fontWeight: FontWeight.bold,
       height: 1.4,
     );
-    TextStyle blankStyle  = TextStyle(
-      color: AppColors.fibs,
-      fontSize: 28,
-    );
+    TextStyle blankStyle = TextStyle(color: AppColors.fibs, fontSize: 28);
 
-    final double answerWidth = (answerMeasure(properAnswer, blankStyle) + 50).clamp(60, 560);
+    final double answerWidth = (answerMeasure(properAnswer, blankStyle) + 50)
+        .clamp(60, 560);
 
     return Container(
       padding: EdgeInsets.only(left: 30),
@@ -438,34 +441,55 @@ double answerMeasure(String text, TextStyle style) {
                         hasScrollBody: false,
                         child: Center(
                           child: Text.rich(
-                            TextSpan(style: bodyStyle, children: [
-                              if(textBefore.isNotEmpty) TextSpan(text: textBefore),
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Container(
-                                  width: answerWidth,
-                                  height: 45,
-                                  margin: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.tops,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: AppColors.fibs, width: 2),
+                            TextSpan(
+                              style: bodyStyle,
+                              children: [
+                                if (textBefore.isNotEmpty)
+                                  TextSpan(text: textBefore),
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Container(
+                                    width: answerWidth,
+                                    height: 45,
+                                    margin: EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 3,
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.tops,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.fibs,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        blankController.text,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.fibs,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  child: Center(
-                                    child: Text(blankController.text, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: AppColors.fibs, fontSize: 28, fontWeight: FontWeight.bold))
-                                  )
-                                )
-                              ),
-                              if(textAfter.isNotEmpty) TextSpan(text: textAfter),
-                            ])
-                          )
-                        )
-                      )
-                    ]
-                  )
-                )
+                                ),
+                                if (textAfter.isNotEmpty)
+                                  TextSpan(text: textAfter),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -477,7 +501,7 @@ double answerMeasure(String text, TextStyle style) {
   //FRONTEND: FIB's answer bar
   Widget fibsInput() {
     return Container(
-      width: (MediaQuery.sizeOf(context).width < 600)?240:280,
+      width: (MediaQuery.sizeOf(context).width < 600) ? 240 : 280,
       padding: EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: AppColors.fibs,
