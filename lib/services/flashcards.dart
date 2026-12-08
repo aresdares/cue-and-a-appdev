@@ -1,3 +1,4 @@
+import 'package:appdev_project/themes/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -125,8 +126,10 @@ class Flashcard{
     final ans = caller.blankController.text.trim().toLowerCase();
     caller.blankController.text = "";
     if (ans == caller.blankedInfo[1].toLowerCase()) {
+      flash(caller,const Color.fromARGB(255, 108, 222, 184));
       nextContent(caller,1);
     } else {
+      flash(caller,const Color.fromARGB(255, 244, 129, 137));
       nextContent(caller,-1);
     }
   }
@@ -165,7 +168,7 @@ class Flashcard{
     final matches = wordRegex.allMatches(text);
     List<RegExpMatch> words = [];
 
-    List<String> filler = ['refers','maybe','could','are','just','defined','by','where','do','means',':',')','(','\n','is','for','and','nor','but','or','yet','so','the','a','an','no','i','you','she','he','it','we','they','me','you','him','her','it','us','them','mine','yours','his','hers','its','ours','theirs','my','your','his','her','its','our','their','myself','yourself','himself','herself','itself','oneself','ourselves','yourselves','themselves','this','that','these','those','such','neither','who','whom','whose','which','that','whoever','whomever','whichever','whatever','who','whom','whose','what','which','whatever','another','anybody','anyone','anything','each','either','everybody','everyone','everything','much','neither','nobody','somebody','someone','somethings','in','on','at','by','for','with','about','against','between','into','through','during','before','after','above','below','about','across','during','except','since','against','for','than','along','from','through','among','in','to','around','toward','as','into','at','like','of','until','onto','via','with','by'];
+    List<String> filler = ['matter','much','has','refers','maybe','could','are','just','defined','by','where','do','means',':',')','(','\n','is','for','and','nor','but','or','yet','so','the','a','an','no','i','you','she','he','it','we','they','me','you','him','her','it','us','them','mine','yours','his','hers','its','ours','theirs','my','your','his','her','its','our','their','myself','yourself','himself','herself','itself','oneself','ourselves','yourselves','themselves','this','that','these','those','such','neither','who','whom','whose','which','that','whoever','whomever','whichever','whatever','who','whom','whose','what','which','whatever','another','anybody','anyone','anything','each','either','everybody','everyone','everything','much','neither','nobody','somebody','someone','somethings','in','on','at','by','for','with','about','against','between','into','through','during','before','after','above','below','about','across','during','except','since','against','for','than','along','from','through','among','in','to','around','toward','as','into','at','like','of','until','onto','via','with','by'];
 
     for(final match in matches){
       if(!caller.widget.userSettings.filterWords || !filler.contains(match.group(0)!.toLowerCase())){
@@ -245,5 +248,26 @@ class Flashcard{
       getCards(caller);
     }catch(e){}
   }
-  
+
+
+  static void flash(caller,Color color) {
+    print("flash "+color.toString());
+    caller.setState(() {
+      caller.flash = color.withValues(alpha: 0.7);
+    });
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (caller.mounted) {
+        caller.setState(() {
+          caller.flash = color.withValues(alpha: 0.35);
+        });
+      }
+      Future.delayed(const Duration(milliseconds: 50), () {
+        if (caller.mounted) {
+          caller.setState(() {
+            caller.flash = Colors.transparent;
+          });
+        }
+      });
+    });
+  } 
 }
