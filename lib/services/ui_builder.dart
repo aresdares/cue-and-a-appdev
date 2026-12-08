@@ -9,39 +9,43 @@ import '../firebase_options.dart';
 import '../databases/database.dart';
 import '../services/note_editor.dart';
 import '../themes/colors.dart';
+import '../pages/flashcard_page.dart';
 
 class UiBuilder {
   //updated by FRONTEND
-  static AppBar appBarBuilder(
-    caller,
-    String title, {
-    bool accessNote = false,
-    bool disableMenu = false,
-//disableBack needed for root dashboard or else it breaks
-    bool disableBack = false,
-    bool enableSearch = false,
-    TextEditingController? inSearch,
-    void Function()? onSearch,
-    void Function()? forSort,
-    String? sortBy,
-    int? sortIndex,
-  }) {
-    List<Widget> titleWidgets = [
-      Text(
-        title,
-        style: TextStyle(
-          color: AppColors.textMain,
-          fontSize: 28,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    ];
+  static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool hideStudyAccess = false, bool disableMenu = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch,void Function()? forSort, String? sortBy, int? sortIndex}){
+    List<Widget> titleWidgets = [Text(
+      title, 
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.w900, height: 1.1)
+    )];
 
     if (accessNote) {
       titleWidgets.add(noteTitleBuilder(caller));
     }
 
-    List<Widget> leadingWidgets = [SizedBox(width: 8)];
+    if (sortBy != null) {
+      titleWidgets.add(
+        Padding(
+          padding: EdgeInsets.only(top: 2),
+          child: RichText(
+            text: TextSpan(
+              style: TextStyle(color: AppColors.textMain, fontSize: 13, fontWeight: FontWeight.bold),
+              children: [
+                TextSpan(text: "Arranged by: "),
+                TextSpan(text: sortBy,
+                style: TextStyle(color: AppColors.forwardBlue, fontWeight: FontWeight.bold))
+              ]
+            ),
+          )
+        )
+      );
+    }
+
+    List<Widget> leadingWidgets = [
+      SizedBox(width: 3)
+    ];
 
     if (!disableMenu) {
       leadingWidgets.add(
@@ -55,27 +59,62 @@ class UiBuilder {
     if (!disableBack) {
       leadingWidgets.add(backButton(caller, caller.context));
     }
-    if (enableSearch) {
-      leadingWidgets.add(searchBar(inSearch!, onSearch, forSort!, sortIndex!));
-    }
+
+    double computedLead = 16;
+    if (!disableMenu) computedLead += 70;
+    if (!disableBack) computedLead += 80;
+    //if (enableSearch) computedLead += 285;
 
     return AppBar(
       backgroundColor: AppColors.bg,
-      surfaceTintColor: Colors.transparent, //FRONTEND: won't change a lot other than if we scroll beyond the appbar point
+      surfaceTintColor: Colors.transparent, 
       elevation: 0,
       toolbarHeight: 85,
-      title: Column(mainAxisSize: MainAxisSize.min, children: titleWidgets),
-      centerTitle: true,
-      leadingWidth: enableSearch ? 420 : 160,
-      leading: Row(spacing: 20, children: leadingWidgets),
-      actions: caller.widget.userSettings.user != null
-          ? <Widget>[
-              Padding(
-                padding: EdgeInsets.only(right: 24),
-                child: pfpButton(caller),
-              ),
-            ]
-          : null,
+      title: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: titleWidgets
+      ),
+      centerTitle: false,
+      leadingWidth: computedLead,
+      leading: Row(
+        spacing: 20,
+        children: leadingWidgets,
+      ),
+      actions: [
+        if (enableSearch)...[
+          searchBar(inSearch ?? TextEditingController(), onSearch, forSort,sortIndex??0, hintText: accessNote ? "Find in $title..." : ''),
+          SizedBox(width: 15)
+        ],
+        SizedBox(width: 20),
+        if (accessNote && !hideStudyAccess && caller.widget is! FlashcardPage)...[
+          quickAccessStudyButton(
+            accent: AppColors.flashcards,
+            icon: Icons.style_outlined,
+            tooltip: "Flashcards",
+            onTap: () {
+              Navigator.push(caller.context,
+              MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: caller.widget.userSettings, noteId: caller.widget.noteId, flashcard: true)));
+            }
+          ),
+          SizedBox(width: 20),
+          quickAccessStudyButton(
+            accent: AppColors.fibs,
+            icon: Icons.edit_note_rounded,
+            tooltip: "Fill in the Blanks",
+            onTap: () {
+              Navigator.push(caller.context,
+              MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: caller.widget.userSettings, noteId: caller.widget.noteId, flashcard: false)));
+            }
+          ),
+          SizedBox(width: 30),
+        ],
+        if (caller.widget.userSettings.user != null)
+        Padding(
+          padding: EdgeInsets.only(right: 24),
+          child: pfpButton(caller)
+        ),
+      ],
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(1),
         child: Padding(
@@ -86,8 +125,8 @@ class UiBuilder {
     );
   }
 
-  //updated by FRONTEND (not final)
-  static Drawer drawerBuilder(caller) {
+  //updated by FRONTEND
+  static Drawer drawerBuilder(caller){
     return Drawer(
       width: 340,
       backgroundColor: AppColors.bg,
@@ -127,6 +166,8 @@ class UiBuilder {
   static Widget noteTitleText(text) {
     return Text(
       'Note: $text',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: AppColors.borders,
         fontSize: 15,
@@ -156,12 +197,19 @@ class UiBuilder {
   }
 
   // Back button meant for appbar - updated by FRONTEND
-  static Widget backButton(caller, context) {
+  static Widget backButton(caller, context, {double size = 50}){
     return Container(
       padding: EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: AppColors.forwardBlue,
         borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textMain.withAlpha(90),
+            blurRadius: 3,
+            offset: Offset(0, 3)
+          )
+        ]
       ),
       child: Material(
         color: AppColors.tops,
@@ -175,42 +223,76 @@ class UiBuilder {
             }
           }),
           child: SizedBox(
-            width: 50,
-            height: 50,
-            child: Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.forwardBlue,
-              size: 35,
-            ),
-          ),
+            width: size,
+            height: size,
+            child: Icon(Icons.arrow_back_rounded,
+            color: AppColors.forwardBlue,
+            size: size * 0.62),
+          )
+        )
+      )
+    );
+  }
+
+  static Widget quickAccessStudyButton({required Color accent, required IconData icon, required String tooltip, required VoidCallback onTap}) {
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        padding: EdgeInsets.only(left: 7),
+        decoration: BoxDecoration(
+          color: accent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.textMain.withAlpha(90),
+              blurRadius: 3,
+              offset: Offset(0, 3),
+            )
+          ]
         ),
-      ),
+        child: Material(
+          color: AppColors.tops,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: onTap,
+            child: SizedBox(
+              width: 50,
+              height: 50,
+              child: Icon(icon, color: accent, size: 25)
+            )
+          )
+        )
+      )
     );
   }
 
   // PFP button meant for appbar - updated by FRONTEND
   static Widget pfpButton(caller) {
     return PopupMenuButton(
+      color: AppColors.tops,
+      elevation: 2,
+      tooltip: "Account",
+      onSelected: (value) {
+          Authentication auth = Authentication();
+          print(value);
+          caller.setState((){
+            print("logging out");
+            auth.signOut(); //logout();    
+            print(caller.widget.userSettings);
+            caller.widget.userSettings.clearUser();
+          });
+      },
       itemBuilder: (BuildContext context) => <PopupMenuEntry>[
-        PopupMenuItem(
-          onTap: () => confirmUser(context,false),
-          child: ListTile(title: Text('Change Email')),
-        ),
-        PopupMenuItem(
-          onTap: () => confirmUser(context,true),
-          child: ListTile(title: Text('Change Password')),
-        ),
-        PopupMenuItem(
-          onTap: () {
-            Authentication auth = Authentication();
-            caller.setState(() {
-              print("logging out");
-              auth.signOut(); //logout();
-              print(caller.widget.userSettings);
-              caller.widget.userSettings.clearUser();
-            });
-          },
-          child: ListTile(title: Text('Logout')),
+        const PopupMenuItem(
+          value: 1,
+          child: Row(
+            children: [
+              Icon(Icons.logout_rounded, color: AppColors.backwardRed, size: 20),
+              SizedBox(width: 10),
+              Text("Logout", style: TextStyle(color: AppColors.backwardRed, fontSize: 15, fontWeight: FontWeight.bold))
+            ]
+          )
         ),
       ],
       child: Material(
@@ -218,11 +300,9 @@ class UiBuilder {
         elevation: 2,
         shape: CircleBorder(),
         child: const CircleAvatar(
-          radius: 24, // ADJUST FOR FRONTEND
-          backgroundImage: NetworkImage(
-            'https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled',
-          ), // PLACEHOLDER
-          backgroundColor: Colors.grey,
+          radius: 25, // ADJUST FOR FRONTEND
+          backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
+          backgroundColor: AppColors.tops,
         ),
       ),
     );
@@ -433,29 +513,76 @@ static void confirmUser(BuildContext context, bool changePassword){
     );
   }
 
-  static Widget searchBar(
-    TextEditingController inSearch,
-    void Function()? onSearch,
-    void Function() forSort,
-    int sortIndex,
-  ) {
+  static Widget searchBar(TextEditingController inSearch, void Function()? onSearch, void Function()? forSort, int sortIndex, {String hintText = ''}){
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: 40,
-          width: 200,
-          child: TextFormField(
-            controller: inSearch,
-            onFieldSubmitted: (_) => onSearch?.call(),
-          ),
+        Material(
+          color: AppColors.tops,
+          elevation: 2,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            height: 50,
+            width: 300,
+            padding: EdgeInsets.only(left: 14, right: 6),
+            decoration: BoxDecoration(
+              color: AppColors.tops,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.borders.withAlpha(90)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: inSearch,
+                    onFieldSubmitted: (_)=> onSearch?.call(),
+                    style: TextStyle(color: AppColors.textMain, fontSize: 15),
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      hintStyle: TextStyle(color: AppColors.borders.withAlpha(90), fontSize: 14),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero
+                    ),
+                  )
+                ),
+                Container(
+                  width: 2,
+                  height: 35,
+                  color: AppColors.borders.withAlpha(90)
+                ),
+                SizedBox(width: 5),
+                IconButton(
+                  onPressed: onSearch,
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  constraints: BoxConstraints(),
+                  icon: Icon(Icons.search_rounded, color: AppColors.textMain, size: 30)
+                ),
+              ]
+            )
+          )
         ),
-        IconButton(onPressed: onSearch, icon: Icon(Icons.search)),
-        IconButton(
-          onPressed: () {
-            forSort();
-          },
-          icon: Icon(Icons.sort),
-        ),
+        if (forSort != null)...[
+          SizedBox(width: 10),
+          Material(
+            color: AppColors.tops,
+            elevation: 2,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: forSort,
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.borders.withAlpha(90))
+                ),
+                child: Icon(Icons.sort_rounded, color: AppColors.forwardBlue, size: 30)
+              )
+            )
+          )
+        ]
       ],
     );
   }

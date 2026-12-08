@@ -444,12 +444,13 @@ class _NoteEditorPage extends State<NoteEditorPage> {
 
   //  BUILD METHOD - updated by FRONTEND (taking my lifeforce rn)
   Widget build(BuildContext context) {
+    final TextEditingController searchController = TextEditingController();
     const double spacing = 30.0;
     const double leftColWidth = 210.0;
     final Color activeOverlay = AppColors.forwardBlue.withAlpha(50);
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: UiBuilder.appBarBuilder(this, "Note Editor", accessNote: true),
+      appBar: UiBuilder.appBarBuilder(this, "Note Editor", accessNote: true, enableSearch: true, inSearch: searchController), // no on search logic yet? (FRONTEND)
       drawer: UiBuilder.drawerBuilder(this),
       body: Container(
         padding: EdgeInsets.all(24),
