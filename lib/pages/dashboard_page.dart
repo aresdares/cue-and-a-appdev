@@ -485,19 +485,19 @@ Widget makerWidget(UserSettings userSettings){
 } 
 
 //template for color picking (FRONTEND)
-Widget popUpNotebook({required ColorNotebook chosenColor, required ValueChanged<ColorNotebook> select}) {
+Widget popUpNotebook(BuildContext context,{required ColorNotebook chosenColor, required ValueChanged<ColorNotebook> select}) {
   return Row(
     children: ColorNotebook.values.map((c) {
       final Color colorPalette = AppColors.getPalette(c.name).main;
       final bool isSelected = chosenColor == c;
 
       return Padding(
-        padding: EdgeInsets.only(right: 10),
+        padding: EdgeInsets.only(right: (MediaQuery.sizeOf(context).width < 600)?0:10),
         child: GestureDetector(
           onTap: () => select(c),
           child: Container(
-            width: 40,
-            height: 40,
+            width: (MediaQuery.sizeOf(context).width < 600)?35:40,
+            height: (MediaQuery.sizeOf(context).width < 600)?35:40,
             padding: EdgeInsets.all(5),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -633,7 +633,7 @@ void makeANotebook(BuildContext context, UserSettings userSettings){
                         )
                       ),
                       Expanded(
-                        child: popUpNotebook(chosenColor: color, select: (val) => setState(() => color = val))
+                        child: popUpNotebook(context,chosenColor: color, select: (val) => setState(() => color = val))
                       ),
                       InkWell(
                         borderRadius: BorderRadius.circular(10),
@@ -661,8 +661,8 @@ void makeANotebook(BuildContext context, UserSettings userSettings){
                             radius: 10,
                           ),
                           child: Container(
-                            width: 50,
-                            height: 50,
+                            width: (MediaQuery.sizeOf(context).width < 600)?40:50,
+                            height: (MediaQuery.sizeOf(context).width < 600)?40:50,
                             decoration: BoxDecoration(
                               color: AppColors.addLightBlue,
                               borderRadius: BorderRadius.circular(10),
@@ -677,7 +677,7 @@ void makeANotebook(BuildContext context, UserSettings userSettings){
                             child: Icon(
                               Icons.add_rounded,
                               color: AppColors.borderSkyBlue,
-                              size: 30,
+                              size: (MediaQuery.sizeOf(context).width < 600)?25:30,
                             ),
                           ),
                         ),
@@ -818,7 +818,7 @@ void makeANote(BuildContext context){
                               DropdownMenuItem(
                                 value: "Untagged",
                                 child: Text("Untagged",
-                                style: TextStyle(color: AppColors.textMain, fontSize: 16)),
+                                style: TextStyle(color: AppColors.textMain, fontSize: (MediaQuery.sizeOf(context).width < 600)?15:16)),
                               )
                             ];
 
@@ -1386,7 +1386,7 @@ void popupEditNotebook(BuildContext context, Notebook notebook){
                           style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
                         )),
                         Expanded(
-                          child: popUpNotebook(chosenColor: color, select: (val) => setState(() => color = val))
+                          child: popUpNotebook(context,chosenColor: color, select: (val) => setState(() => color = val))
                         ),
                       InkWell(
                         borderRadius: BorderRadius.circular(10),

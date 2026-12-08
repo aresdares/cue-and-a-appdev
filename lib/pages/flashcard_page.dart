@@ -259,8 +259,8 @@ class _FlashcardPageState extends State<FlashcardPage> {
         elevation: 5,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
-          width: 720,
-          height: 390,
+          width:  (MediaQuery.sizeOf(context).width < 600)?600:720,
+          height: (MediaQuery.sizeOf(context).width < 600)?300:390,
           padding: EdgeInsets.all(20),
           child: Column(
             children: [
@@ -391,8 +391,8 @@ double answerMeasure(String text, TextStyle style) {
         elevation: 5,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
-          width: 720,
-          height: 390,
+          width: (MediaQuery.sizeOf(context).width < 600)?600:720,
+          height: (MediaQuery.sizeOf(context).width < 600)?300:390,
           padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
