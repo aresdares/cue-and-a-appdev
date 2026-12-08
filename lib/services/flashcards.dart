@@ -21,7 +21,11 @@ class Flashcard{
       print("qssize");
       for(var doc in querySnapshot.docs) {
         if(!(ContentItem.fromMap(doc.data(), doc.id).topic == "" || ContentItem.fromMap(doc.data(), doc.id).information == "")){
-          caller.noteContent!.add(ContentItem.fromMap(doc.data(), doc.id));
+          ContentItem content = ContentItem.fromMap(doc.data(), doc.id);
+          content.topic = content.topic.replaceAll('*', '');
+          content.information = content.information.replaceAll('*', '');
+          caller.noteContent!.add(content);
+          
         }
       }
     }
@@ -161,7 +165,7 @@ class Flashcard{
     final matches = wordRegex.allMatches(text);
     List<RegExpMatch> words = [];
 
-    List<String> filler = ['matter','much','has','refers','maybe','could','are','just','defined','by','where','do','means',':',')','(','\n','is','for','and','nor','but','or','yet','so','the','a','an','no','i','you','she','he','it','we','they','me','you','him','her','it','us','them','mine','yours','his','hers','its','ours','theirs','my','your','his','her','its','our','their','myself','yourself','himself','herself','itself','oneself','ourselves','yourselves','themselves','this','that','these','those','such','neither','who','whom','whose','which','that','whoever','whomever','whichever','whatever','who','whom','whose','what','which','whatever','another','anybody','anyone','anything','each','either','everybody','everyone','everything','much','neither','nobody','somebody','someone','somethings','in','on','at','by','for','with','about','against','between','into','through','during','before','after','above','below','about','across','during','except','since','against','for','than','along','from','through','among','in','to','around','toward','as','into','at','like','of','until','onto','via','with','by'];
+    List<String> filler = ['s','don','isn','aren','wasn','weren','didn','doesn','haven','hasn','hadn','wouldn','couldn','mustn','mightn','isn','wouldn','shouldn','won','don','can','t','matter','much','has','refers','maybe','could','are','just','defined','by','where','do','means',':',')','(','\n','is','for','and','nor','but','or','yet','so','the','a','an','no','i','you','she','he','it','we','they','me','you','him','her','it','us','them','mine','yours','his','hers','its','ours','theirs','my','your','his','her','its','our','their','myself','yourself','himself','herself','itself','oneself','ourselves','yourselves','themselves','this','that','these','those','such','neither','who','whom','whose','which','that','whoever','whomever','whichever','whatever','who','whom','whose','what','which','whatever','another','anybody','anyone','anything','each','either','everybody','everyone','everything','much','neither','nobody','somebody','someone','somethings','in','on','at','by','for','with','about','against','between','into','through','during','before','after','above','below','about','across','during','except','since','against','for','than','along','from','through','among','in','to','around','toward','as','into','at','like','of','until','onto','via','with','by'];
 
     for(final match in matches){
       if(!caller.widget.userSettings.filterWords || !filler.contains(match.group(0)!.toLowerCase())){

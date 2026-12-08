@@ -414,8 +414,12 @@ class _FlashcardPageState extends State<FlashcardPage> {
         elevation: 5,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: AnimatedContainer(
+          decoration: BoxDecoration(
+            color:flash,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          curve: Curves.easeInOut,
           duration: const Duration(milliseconds: 400),
-          color: flash,
           width: (MediaQuery.sizeOf(context).width < 600)?600:720,
           height: (MediaQuery.sizeOf(context).width < 600)?300:390,
           padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
