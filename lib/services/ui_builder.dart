@@ -308,11 +308,24 @@ class UiBuilder {
       itemBuilder: (BuildContext context) => <PopupMenuEntry>[
           PopupMenuItem(
           onTap: () => confirmUser(context,false),
-          child: ListTile(title: Text('Change Email')),
+          child: Row(
+            children: [
+              Icon(Icons.mail_outline_rounded, color: AppColors.textMain, size: 20),
+              SizedBox(width: 10),
+              Text("Change Email", style: TextStyle(color: AppColors.textMain, fontSize: 15))
+            ]
+          )
         ),
         PopupMenuItem(
           onTap: () => confirmUser(context,true),
-          child: ListTile(title: Text('Change Password')),
+          child: Row(
+            children: [
+              Icon(Icons.lock_outline_rounded, color: AppColors.textMain, size: 20),
+              SizedBox(width: 10),
+              Text("Change Password", style: TextStyle(color: AppColors.textMain, fontSize: 15))
+            ]
+          )
+          //ListTile(title: Text('Change Password')),
         ),
         PopupMenuItem(
           value: 1,
@@ -320,9 +333,10 @@ class UiBuilder {
             Authentication auth = Authentication();
             caller.setState(() {
               print("logging out");
-              auth.signOut(); //logout();
+              Navigator.of(caller.context).popUntil((route) => route.isFirst); // FRONTEND: added as logging out in other areas other than dashboard puts an error
               print(caller.widget.userSettings);
               caller.widget.userSettings.clearUser();
+              auth.signOut(); //logout();
             });
           },
           child: Row(
@@ -634,6 +648,10 @@ static void confirmUser(BuildContext context, bool changePassword){
 
   // Logic function. Ignore for frontend
   static Widget noteTitleBuilder(caller) {
+    if (caller.widget.userSettings.user == null ||
+        FirebaseAuth.instance.currentUser == null) {
+      return noteTitleText('');
+    } // FRONTEND: added to remove null type error on logging out
     //  TITLE + LISTENER
     return StreamBuilder<Note>(
       //  streamNote from my note_editor.dart

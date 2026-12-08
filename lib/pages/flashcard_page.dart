@@ -93,7 +93,23 @@ class _FlashcardPageState extends State<FlashcardPage> {
     print("message");
       return const CircularProgressIndicator();
     }else{
-      return Text(msg);
+      return Container(
+        width: 300,
+        height: 200,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.forwardBlue.withAlpha(75), width: 3)
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.folder_off_outlined, color: AppColors.forwardBlue, size: 80),
+            Text(msg,
+            style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold))
+          ],
+        )
+      );
     }
   }
 
@@ -299,7 +315,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
     return GestureDetector(
       onTap: switcht,
       child: AnimatedSwitcher(
-        duration: Duration(milliseconds: 5000),
+        duration: Duration(milliseconds: 250),
         transitionBuilder: flipTransition,
         layoutBuilder: (widget, list) => Stack(children: [widget!, ...list]),
         switchInCurve: Curves.easeInOutCirc,
@@ -334,10 +350,34 @@ class _FlashcardPageState extends State<FlashcardPage> {
   );
 }
 
+double answerMeasure(String text, TextStyle style) {
+  final tPaint = TextPainter(
+    text: TextSpan(text: text, style: style),
+    maxLines: 1,
+    textDirection: TextDirection.ltr,
+  )..layout();
+  return tPaint.width;
+}
+
   //FRONTEND: The "Card" of FIBS (experimental)
     Widget fibsWidget() {
     String topic = cardContent[0].topic;
     String textBefore = blankedInfo[0].replaceFirst("$topic\n","");
+    String properAnswer = blankedInfo[1];
+    String textAfter = blankedInfo[2];
+
+    TextStyle bodyStyle = TextStyle(
+      color: AppColors.textMain,
+      fontSize: 28,
+      fontWeight: FontWeight.bold,
+      height: 1.4,
+    );
+    TextStyle blankStyle  = TextStyle(
+      color: AppColors.fibs,
+      fontSize: 28,
+    );
+
+    final double answerWidth = (answerMeasure(properAnswer, blankStyle) + 50).clamp(60, 560);
 
     return Container(
       padding: EdgeInsets.only(left: 30),
@@ -368,28 +408,29 @@ class _FlashcardPageState extends State<FlashcardPage> {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: Center(
-                          child: Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: [
-                              if(textBefore.isNotEmpty) Text(textBefore, style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.bold)),
-                              Container(
-                                width: 180,
-                                height: 50,
-                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                                decoration: BoxDecoration(
-                                  color: AppColors.tops,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: AppColors.fibs, width: 2),
-                                ),
-                                child: Center(
-                                  child: Text(blankController.text, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: AppColors.fibs, fontSize: 28, fontWeight: FontWeight.bold))
+                          child: Text.rich(
+                            TextSpan(style: bodyStyle, children: [
+                              if(textBefore.isNotEmpty) TextSpan(text: textBefore),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Container(
+                                  width: answerWidth,
+                                  height: 45,
+                                  margin: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                                  padding: EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.tops,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: AppColors.fibs, width: 2),
+                                  ),
+                                  child: Center(
+                                    child: Text(blankController.text, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: AppColors.fibs, fontSize: 28, fontWeight: FontWeight.bold))
+                                  )
                                 )
                               ),
-                              if(blankedInfo[2].isNotEmpty) Text(blankedInfo[2], style: TextStyle(color: AppColors.textMain, fontSize: 28, fontWeight: FontWeight.bold)),
-                            ]
+                              if(textAfter.isNotEmpty) TextSpan(text: textAfter),
+                            ])
                           )
                         )
                       )
