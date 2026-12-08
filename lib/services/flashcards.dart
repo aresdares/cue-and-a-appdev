@@ -132,6 +132,7 @@ class Flashcard{
       flash(caller,const Color.fromARGB(255, 244, 129, 137));
       nextContent(caller,-1);
     }
+    caller.blankFocus.requestFocus();
   }
 
 

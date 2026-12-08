@@ -47,12 +47,14 @@ class _FlashcardPageState extends State<FlashcardPage> {
 
   // LOGIC VARS
   final TextEditingController blankController = TextEditingController();
+  final FocusNode blankFocus = FocusNode();
   String cardText = "";
   bool showtopic = false;
   bool isLoading = true;
   String titleText = "Flashcards";
   String msg = "";
   Color flash = Colors.transparent;
+
 
   // DEBUG VARS
   String cards = "";
@@ -496,6 +498,8 @@ class _FlashcardPageState extends State<FlashcardPage> {
               ),
               child: TextField(
                 controller: blankController,
+                focusNode: blankFocus,
+                autofocus: true,
                 onChanged: (value) {
                   setState(() {});
                 },
