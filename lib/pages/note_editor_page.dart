@@ -990,10 +990,10 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                       .length,
                                                                 );
 
-                                                                saveTopic(
-                                                                  value,
-                                                                  item.id,
-                                                                );
+                                                                    saveTopic(
+                                                                      cleanedTopic,
+                                                                      item.id,
+                                                                    );
 
                                                                 //  jump cursor from Topic -> respective Info
                                                                 infoFocus
@@ -1200,14 +1200,14 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                             cleanedInfo.length,
                                                                       );
 
-                                                                      saveInfo(
-                                                                        value,
-                                                                        item,
-                                                                      );
-                                                                      //  since we on diff row now,
-                                                                      //  set active row id to: not this one
-                                                                      activeRowId =
-                                                                          null;
+                                                                          saveInfo(
+                                                                            cleanedInfo,
+                                                                            item.id,
+                                                                          );
+                                                                          //  since we on diff row now,
+                                                                          //  set active row id to: not this one
+                                                                          activeRowId =
+                                                                              null;
 
                                                                       //  two options:
                                                                       //  (1) if another row exists below, jump to its TOPIC
