@@ -124,40 +124,36 @@ class _FlashcardPageState extends State<FlashcardPage> {
   // FLASHCARD FRONTEND - updated by FRONTEND
   Widget flashCards() {
     return Scaffold(
-      backgroundColor: AppColors.bg,
-      appBar: UiBuilder.appBarBuilder(
-        this,
-        titleText,
-        accessNote: true,
-        hideStudyAccess: true,
-      ),
-      drawer: UiBuilder.drawerBuilder(this),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                quizTypeToggleButton(),
-                SizedBox(width: 15),
-                settingsButton(),
-              ],
-            ),
-            Spacer(),
-            flipperWidget(),
-            Spacer(),
-            Divider(color: AppColors.borders),
-            SizedBox(height: 15),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                wrongFlashCardButton(),
-                SizedBox(width: 50),
-                correctFlashCardButton(),
-              ],
-            ),
-          ],
+        backgroundColor: AppColors.bg,
+        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true,hideStudyAccess: true),
+        drawer: UiBuilder.drawerBuilder(this),
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  quizTypeToggleButton(),
+                  SizedBox(width: 15),
+                  settingsButton(),
+                ],
+              ),
+              Spacer(),
+              flipperWidget(),
+              Spacer(),
+              Divider(color: AppColors.borders),
+              SizedBox(height: 15),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: (MediaQuery.sizeOf(context).width < 600)?20:50,
+                children: [
+                  wrongFlashCardButton(),
+                  correctFlashCardButton(),
+                ],
+              ),
+            ]
+          ),
         ),
       ),
     );
@@ -181,9 +177,9 @@ class _FlashcardPageState extends State<FlashcardPage> {
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 15,
                   children: [
                     quizTypeToggleButton(),
-                    SizedBox(width: 15),
                     settingsButton(),
                   ],
                 ),
@@ -191,7 +187,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
                 fibsWidget(),
                 Spacer(),
                 Divider(color: AppColors.borders),
-                SizedBox(height: 15),
+                SizedBox(height: (MediaQuery.sizeOf(context).width < 600)?5:15),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -481,7 +477,7 @@ double answerMeasure(String text, TextStyle style) {
   //FRONTEND: FIB's answer bar
   Widget fibsInput() {
     return Container(
-      width: 280,
+      width: (MediaQuery.sizeOf(context).width < 600)?240:280,
       padding: EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: AppColors.fibs,
