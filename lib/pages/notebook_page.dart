@@ -363,6 +363,7 @@ class _NotebookPageState extends State<NotebookPage> {
       appBar: UiBuilder.appBarBuilder(
         this,
         notebook.name, 
+        disableMenu: true,
         enableSearch: true, 
         inSearch: search, onSearch: searchFor,
         forSort: incrementSort,sortBy: sortingBy.elementAt(sortingByIndex%sortingBy.length),sortIndex: sortingByIndex,
