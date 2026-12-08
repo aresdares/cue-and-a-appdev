@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:appdev_project/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../databases/database.dart';
 import '../services/note_editor.dart';
 import '../services/ui_builder.dart';
@@ -11,7 +14,11 @@ class NoteEditorPage extends StatefulWidget {
   //  kasi note editor duh
   final String noteId;
   final UserSettings userSettings;
-  const NoteEditorPage({super.key, required this.noteId, required this.userSettings});
+  const NoteEditorPage({
+    super.key,
+    required this.noteId,
+    required this.userSettings,
+  });
 
   @override
   State<NoteEditorPage> createState() => _NoteEditorPage();
@@ -33,8 +40,8 @@ class _NoteEditorPage extends State<NoteEditorPage> {
   //  focus nodes: control which textfield has the cursor thing
   FocusNode topicFocus = FocusNode();
   FocusNode infoFocus = FocusNode();
-  
-  void saveTopic(value,id) async{
+
+  void saveTopic(value, id) async {
     //  SAVE PROGRESS to firestore
     await editor.updateContentRow(
       this,
@@ -45,7 +52,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
     );
   }
 
-  void saveInfo(value,id) async{
+  void saveInfo(value, id) async {
     //  SAVE PROGRESS to firestore
     await editor.updateContentRow(
       this,
@@ -54,7 +61,6 @@ class _NoteEditorPage extends State<NoteEditorPage> {
       topic: topicController.text,
       information: value,
     );
-
   }
 
   //  flag for creating initial row upon note creation
@@ -123,7 +129,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
   }
 
   @override
-  void initState(){
+  void initState() {
     super.initState();
 
     topicFocus = FocusNode(
@@ -133,57 +139,53 @@ class _NoteEditorPage extends State<NoteEditorPage> {
           if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
             print(topicController.selection.baseOffset);
             print(topicController.text.length);
-            if(topicController.selection.baseOffset == topicController.text.length){
+            if (topicController.selection.baseOffset ==
+                topicController.text.length) {
               saveTopic(topicController.text, activeRowId);
-             WidgetsBinding.instance.addPostFrameCallback((_) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
                 infoFocus.requestFocus();
               });
-              infoController.selection = TextSelection.collapsed(
-                offset: 0,
-              );
+              infoController.selection = TextSelection.collapsed(offset: 0);
             }
-          }
-          else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+          } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
             print("u");
-            if(topicController.selection.baseOffset == 0){
+            if (topicController.selection.baseOffset == 0) {
               saveTopic(topicController.text, activeRowId);
-              
+
               //  since we on diff row now,
               //  set active row id to: not this one
               activeRowId = null;
 
               selectRowForEdit(currrows![currindex! - 1]);
-              
+
               topicFocus.unfocus();
-              Future.delayed(Duration(milliseconds: 50),(){
+              Future.delayed(Duration(milliseconds: 50), () {
                 topicFocus.requestFocus();
               });
             }
-          }
-          else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+          } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
             print("d");
-            if(topicController.selection.baseOffset == topicController.text.length){
+            if (topicController.selection.baseOffset ==
+                topicController.text.length) {
               saveTopic(topicController.text, activeRowId);
-              
+
               //  since we on diff row now,
               //  set active row id to: not this one
               activeRowId = null;
 
               selectRowForEdit(currrows![currindex! + 1]);
-              
-              topicController.selection = TextSelection.collapsed(
-                offset: 0,
-              );
-              
+
+              topicController.selection = TextSelection.collapsed(offset: 0);
+
               topicFocus.unfocus();
-              Future.delayed(Duration(milliseconds: 50),(){
+              Future.delayed(Duration(milliseconds: 50), () {
                 topicFocus.requestFocus();
               });
             }
           }
         }
         return KeyEventResult.ignored;
-      }
+      },
     );
 
     infoFocus = FocusNode(
@@ -192,71 +194,262 @@ class _NoteEditorPage extends State<NoteEditorPage> {
           print("key");
           if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
             print("l");
-            if(infoController.selection.baseOffset == 0){
+            if (infoController.selection.baseOffset == 0) {
               saveInfo(infoController.text, activeRowId);
               topicController.selection = TextSelection.collapsed(
                 offset: topicController.text.length,
               );
-              
-              Future.delayed(Duration(milliseconds: 100),() {
+
+              Future.delayed(Duration(milliseconds: 100), () {
                 topicFocus.requestFocus();
               });
             }
-          }
-          else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+          } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
             print("u");
-            if(infoController.selection.baseOffset == 0){
+            if (infoController.selection.baseOffset == 0) {
               saveInfo(infoController.text, activeRowId);
-              
+
               //  since we on diff row now,
               //  set active row id to: not this one
               activeRowId = null;
 
               selectRowForEdit(currrows![currindex! - 1]);
-              
+
               infoFocus.unfocus();
-              Future.delayed(Duration(milliseconds: 50),(){
+              Future.delayed(Duration(milliseconds: 50), () {
                 infoFocus.requestFocus();
               });
             }
-          }
-          else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+          } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
             print("d");
-            if(infoController.selection.baseOffset == infoController.text.length){
+            if (infoController.selection.baseOffset ==
+                infoController.text.length) {
               saveInfo(infoController.text, activeRowId);
-              
+
               //  since we on diff row now,
               //  set active row id to: not this one
               activeRowId = null;
 
               selectRowForEdit(currrows![currindex! + 1]);
-              
-              infoController.selection = TextSelection.collapsed(
-                offset: 0,
-              );
-              
+
+              infoController.selection = TextSelection.collapsed(offset: 0);
+
               infoFocus.unfocus();
-              Future.delayed(Duration(milliseconds: 50),(){
+              Future.delayed(Duration(milliseconds: 50), () {
+                infoFocus.requestFocus();
+              });
+            }
+          } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+            print("d");
+            if (infoController.selection.baseOffset ==
+                infoController.text.length) {
+              saveInfo(infoController.text, activeRowId);
+
+              //  since we on diff row now,
+              //  set active row id to: not this one
+              activeRowId = null;
+
+              selectRowForEdit(currrows![currindex! + 1]);
+
+              infoController.selection = TextSelection.collapsed(offset: 0);
+
+              infoFocus.unfocus();
+              Future.delayed(Duration(milliseconds: 50), () {
                 infoFocus.requestFocus();
               });
             }
           }
         }
         return KeyEventResult.ignored;
+      },
+    );
+  }
+
+  void toggleItalics(TextEditingController controller) {
+    if (controller.selection.textBefore(controller.text).endsWith('*') &&
+        controller.selection.textAfter(controller.text).startsWith('*')) {
+      final newText =
+          controller.selection
+              .textBefore(controller.text)
+              .substring(
+                0,
+                controller.selection.textBefore(controller.text).length - 1,
+              ) +
+          controller.selection.textInside(controller.text) +
+          controller.selection.textAfter(controller.text).substring(1);
+
+      controller.value = TextEditingValue(
+        text: newText,
+        selection: TextSelection(
+          baseOffset: controller.selection.start - 1,
+          extentOffset: controller.selection.end - 1,
+        ),
+      );
+    } else {
+      final newText =
+          '${controller.selection.textBefore(controller.text)}*${controller.selection.textInside(controller.text)}*${controller.selection.textAfter(controller.text)}';
+      controller.value = TextEditingValue(
+        text: newText,
+        selection: controller.selection.isCollapsed
+            ? TextSelection.collapsed(offset: controller.selection.start + 1)
+            : TextSelection(
+                baseOffset: controller.selection.start + 1,
+                extentOffset: controller.selection.end + 1,
+              ),
+      );
+    }
+  }
+
+  void toggleBold(TextEditingController controller) {
+    if (controller.selection.textBefore(controller.text).endsWith('**') &&
+        controller.selection.textAfter(controller.text).startsWith('**')) {
+      final newText =
+          controller.selection
+              .textBefore(controller.text)
+              .substring(
+                0,
+                controller.selection.textBefore(controller.text).length - 2,
+              ) +
+          controller.selection.textInside(controller.text) +
+          controller.selection.textAfter(controller.text).substring(2);
+
+      controller.value = TextEditingValue(
+        text: newText,
+        selection: TextSelection(
+          baseOffset: controller.selection.start - 2,
+          extentOffset: controller.selection.end - 2,
+        ),
+      );
+    } else {
+      final newText =
+          '${controller.selection.textBefore(controller.text)}**${controller.selection.textInside(controller.text)}**${controller.selection.textAfter(controller.text)}';
+      controller.value = TextEditingValue(
+        text: newText,
+        selection: controller.selection.isCollapsed
+            ? TextSelection.collapsed(offset: controller.selection.start + 1)
+            : TextSelection(
+                baseOffset: controller.selection.start + 2,
+                extentOffset: controller.selection.end + 2,
+              ),
+      );
+    }
+  }
+
+  toggleList(TextEditingController controller) {
+    final text = controller.text;
+    int offset = controller.selection.start;
+    int cursorpos = controller.selection.end;
+    bool added = false;
+    bool removed = false;
+
+    final before = text.substring(0, offset);
+    var last ='\n'.allMatches(before).lastOrNull;
+    var linestart = last != null? last.end : 0;
+
+    print(linestart);
+      String newstr = "";
+    if (linestart!=offset){
+      if(text.substring(linestart,min(linestart+2,text.length)) == "- "){
+        newstr += text.substring(0,linestart);
+        newstr += text.substring(linestart+2,offset);
+        cursorpos -= 2;
+        removed = true;
+
+      }else{
+        newstr += text.substring(0,min(linestart,text.length));
+        newstr += "- ";
+        newstr += text.substring(linestart,offset);
+        cursorpos += 2;
+        added = true;
       }
+    }else{
+      newstr = controller.selection.textBefore(text);
+    }
+
+    offset = controller.selection.start;
+
+    final select = controller.selection.textInside(text);
+    final lineRegex = RegExp(r'^.*$', multiLine: true);
+    final matches = lineRegex.allMatches(select);
+    final List<String> lines = matches.map((m) => m.group(0)!).toList();
+
+    String br = "";
+    if(removed || added){
+      lines.removeAt(0);
+      br = "\n";
+    }
+    for(final line in lines){
+      print("line: ${line}");
+      if(!removed && line.substring(0,min(line.length,2)) != "- "){
+        newstr += br+"- ";
+        cursorpos += 2;
+        added = true;
+        newstr += line;
+      }else{
+        if(!added && line.substring(0,min(line.length,2)) == "- "){
+          newstr += br+line.substring(2);
+          removed = true;
+        }
+        else{
+          newstr += br+line;
+        }
+      }
+      print("newstr: \n${newstr}");
+      br = "\n";
+    }
+
+    newstr += controller.selection.textAfter(text);
+    print("newstr: \n${newstr}");
+
+    
+    controller.text = newstr;
+    controller.selection = TextSelection.collapsed(offset: cursorpos);
+  }
+
+  TextSpan formatText(text, {TextStyle? style}) {
+    text = "${text}";
+    final List<InlineSpan> children = [];
+    // Matches **bold** or *italic*
+    final regex = RegExp(r'(\*\*[\s\S]*?\*\*|\*[\s\S]*?\*)');
+
+    text.splitMapJoin(
+      regex,
+      onMatch: (Match match) {
+        final matchText = match[0]!;
+        if (matchText.length >= 4 && matchText.startsWith('**') && matchText.endsWith('**')) {
+          children.add(
+            TextSpan(
+              text: matchText.substring(min(2,matchText.length), max(matchText.length - 2,0)),
+              style: style?.copyWith(fontWeight: FontWeight.bold),
+            ),
+          );
+        } else if (matchText.length >= 2 && matchText.startsWith('*') && matchText.endsWith('*')) {
+          children.add(
+            TextSpan(
+              text: matchText.substring(min(1,matchText.length), max(matchText.length - 1,0)),
+              style: style?.copyWith(fontStyle: FontStyle.italic),
+            ),
+          );
+        }
+        return '';
+      },
+      onNonMatch: (String nonMatch) {
+        children.add(TextSpan(text: nonMatch, style: style));
+        return '';
+      },
     );
 
+    return TextSpan(style: style, children: children);
   }
 
   //  BUILD METHOD - updated by FRONTEND (taking my lifeforce rn)
   Widget build(BuildContext context) {
-    final TextEditingController searchController = TextEditingController();
     const double spacing = 30.0;
     const double leftColWidth = 210.0;
     final Color activeOverlay = AppColors.forwardBlue.withAlpha(50);
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: UiBuilder.appBarBuilder(this, "Note Editor", accessNote: true, enableSearch: true, inSearch: searchController), // no on search logic yet? (FRONTEND)
+      appBar: UiBuilder.appBarBuilder(this, "Note Editor", accessNote: true),
       drawer: UiBuilder.drawerBuilder(this),
       body: Container(
         padding: EdgeInsets.all(24),
@@ -264,101 +457,152 @@ class _NoteEditorPage extends State<NoteEditorPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-                Container(
-                  width: 750,
-                  height: 45,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: AppColors.tops,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.textMain.withAlpha(15),
-                        blurRadius: 8,
-                        offset: Offset(0, 2)
-                      )
-                    ]
-                  ),
-                  //FRONTEND: Buttons proper
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: "Bold",
-                        icon: Icon(Icons.format_bold_rounded,
-                        size: 20,
-                        color: AppColors.textMain),
-                        constraints: BoxConstraints(),
-                        padding: EdgeInsets.all(6),
-                        onPressed: () {},
-                      ),
-                      IconButton(
-                        tooltip: "Italic",
-                        icon: Icon(Icons.format_italic_rounded,
-                        size: 20,
-                        color: AppColors.textMain),
-                        constraints: BoxConstraints(),
-                        padding: EdgeInsets.all(6),
-                        onPressed: () {},
-                      ),
-                      IconButton(
-                        tooltip: "List",
-                        icon: Icon(Icons.format_list_bulleted_rounded,
-                        size: 20,
-                        color: AppColors.textMain),
-                        constraints: BoxConstraints(),
-                        padding: EdgeInsets.all(6),
-                        onPressed: () {},
-                      ),
-                      Container(
-                        height: 20,
-                        width: 1,
-                        margin: EdgeInsets.symmetric(horizontal: 10),
-                        color: AppColors.borders
-                      ),
-                      TextButton.icon(
-                        icon: Icon(Icons.add_rounded, size: 20, color: AppColors.forwardBlue),
-                        label: Text("New Line", style: TextStyle(color: AppColors.forwardBlue, fontWeight: FontWeight.bold, fontSize: 13)),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap
-                        ),
-                        onPressed: () async {
-                          if (activeRowId != null) {
-                            await saveActiveRow();
-                          }
-                          String newId = await editor.addContentRow(this,noteId: widget.noteId);
-                          setState(() {
-                            activeRowId = newId;
-                            currindex = currrows!.length;
-                            topicController.clear();
-                            infoController.clear();
-                          });
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            topicFocus.requestFocus();
-                          });
-                        }
-                      ),
-                      Spacer(),
-                      if (activeRowId != null)
-                        TextButton.icon(
-                          icon: Icon(Icons.check_rounded, size: 20, color: AppColors.flashcards),
-                          label: Text("Save", style: TextStyle(color: AppColors.flashcards, fontSize: 15, fontWeight: FontWeight.bold)),
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets. symmetric(horizontal: 10, vertical: 6),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap
-                          ),
-                          onPressed: () => saveActiveRow()
-                        )
-                    ]
-                  )
+              Container(
+                width: 750,
+                height: 45,
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+                decoration: BoxDecoration(
+                  color: AppColors.tops,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textMain.withAlpha(15),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
+                //FRONTEND: Buttons proper
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: "Bold",
+                      icon: Icon(
+                        Icons.format_bold_rounded,
+                        size: 20,
+                        color: AppColors.textMain,
+                      ),
+                      constraints: BoxConstraints(),
+                      padding: EdgeInsets.all(6),
+                      onPressed: () {
+                        if (topicFocus.hasFocus)
+                          toggleBold(topicController);
+                        else if (infoFocus.hasFocus)
+                          toggleBold(infoController);
+                      },
+                    ),
+                    IconButton(
+                      tooltip: "Italic",
+                      icon: Icon(
+                        Icons.format_italic_rounded,
+                        size: 20,
+                        color: AppColors.textMain,
+                      ),
+                      constraints: BoxConstraints(),
+                      padding: EdgeInsets.all(6),
+                      onPressed: () {
+                        if (topicFocus.hasFocus)
+                          toggleItalics(topicController);
+                        else if (infoFocus.hasFocus)
+                          toggleItalics(infoController);
+                      },
+                    ),
+                    IconButton(
+                      tooltip: "List",
+                      icon: Icon(
+                        Icons.format_list_bulleted_rounded,
+                        size: 20,
+                        color: AppColors.textMain,
+                      ),
+                      constraints: BoxConstraints(),
+                      padding: EdgeInsets.all(6),
+                      onPressed: () {
+                        if (topicFocus.hasFocus)
+                          toggleList(topicController);
+                        else if (infoFocus.hasFocus)
+                          toggleList(infoController);
+                      },
+                    ),
+                    Container(
+                      height: 20,
+                      width: 1,
+                      margin: EdgeInsets.symmetric(horizontal: 10),
+                      color: AppColors.borders,
+                    ),
+                    TextButton.icon(
+                      icon: Icon(
+                        Icons.add_rounded,
+                        size: 20,
+                        color: AppColors.forwardBlue,
+                      ),
+                      label: Text(
+                        "New Line",
+                        style: TextStyle(
+                          color: AppColors.forwardBlue,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 7,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () async {
+                        if (activeRowId != null) {
+                          await saveActiveRow();
+                        }
+                        String newId = await editor.addContentRow(
+                          this,
+                          noteId: widget.noteId,
+                        );
+                        setState(() {
+                          activeRowId = newId;
+                          currindex = currrows!.length;
+                          topicController.clear();
+                          infoController.clear();
+                        });
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          topicFocus.requestFocus();
+                        });
+                      },
+                    ),
+                    Spacer(),
+                    if (activeRowId != null)
+                      TextButton.icon(
+                        icon: Icon(
+                          Icons.check_rounded,
+                          size: 20,
+                          color: AppColors.flashcards,
+                        ),
+                        label: Text(
+                          "Save",
+                          style: TextStyle(
+                            color: AppColors.flashcards,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => saveActiveRow(),
+                      ),
+                  ],
+                ),
+              ),
               SizedBox(height: 15),
               Expanded(
                 child: Container(
                   width: 750,
-                  //constraints: const BoxConstraints(minHeight: 560),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: AppColors.tops,
@@ -377,18 +621,22 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                         child: ConstrainedBox(
                           constraints: BoxConstraints(minHeight: cons.maxHeight),
                           child: CustomPaint(
-                          painter: CornellPaper(
-                            spacing: spacing,
-                            divider: leftColWidth,
-                            topOffset: 90.0,
-                            lColor: AppColors.borders.withAlpha(140),
-                            dColor: AppColors.textMain,
-                          ),
-                          child: Expanded(
-                            child:Padding(
-                              padding: EdgeInsets.only(top: spacing, bottom: spacing),
+                            //size: Size.infinite,
+                            painter: CornellPaper(
+                              spacing: spacing,
+                              divider: leftColWidth,
+                              topOffset: 90.0,
+                              lColor: AppColors.borders.withAlpha(140),
+                              dColor: AppColors.textMain,
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                top: spacing,
+                                bottom: spacing,
+                              ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
                                 children: [
                                   //  TITLE INPUT
                                   Padding(
@@ -397,96 +645,123 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                       right: 20,
                                     ),
                                     child: StreamBuilder<Note>(
-                                      stream: NoteEditor().streamNote(this,widget.noteId),
+                                      stream: NoteEditor().streamNote(
+                                        this,
+                                        widget.noteId,
+                                      ),
                                       //  builder boilerplate
-                                      builder: (context,snapshot){
-                                        if(!snapshot.hasData){
+                                      builder: (context, snapshot) {
+                                        if (!snapshot.hasData) {
                                           noteTitle = null;
-                                        }else{
+                                        } else {
                                           noteTitle = snapshot.data!.title;
-                                          titleController.value = titleController.value.copyWith(
-                                            text: noteTitle,
-                                            //selection: TextSelection.collapsed(offset: noteTitle!.length),
-                                          );
+                                          titleController.value =
+                                              titleController.value
+                                                  .copyWith(
+                                                    text: noteTitle,
+                                                    //selection: TextSelection.collapsed(offset: noteTitle!.length),
+                                                  );
                                         }
-                                        return 
-                                        activeRowId == null ? 
-                                          TextField(
-                                            maxLines: null,
-                                            controller: titleController,
-                                            style: TextStyle(
-                                              color: AppColors.textMain,
-                                              fontSize: 30,
-                                              height: 1,
-                                              fontWeight: FontWeight.w900,
-                                            ),
-                                            decoration: InputDecoration(
-                                              hintText: "Edit Title",
-                                              hintStyle: TextStyle(
-                                                color: AppColors.textMain.withAlpha(100),
-                                                fontSize: 30,
-                                                height: 1,
-                                                fontWeight: FontWeight.w900,
-                                              ),
-                                              border: InputBorder.none,
-                                              isDense: true,
-                                              contentPadding: EdgeInsets.zero,
-                                            ),
-                                            //  SAVE TITLE
-                                            onTapOutside: (v) async {
-                                              String value = titleController.text;
-                                              if (value.trim().isNotEmpty) {
-                                                //  updateNoteTitle from my note_editor.dart
-                                                await editor.updateNoteTitle(this,
-                                                  //  get noteId passed in stateful widget
-                                                  widget.noteId,
-                                                  //  then update title
-                                                  value.trim(),
-                                                );
-                                                setState(() {
-                                                  noteTitle = value.trim();
-                                                });
-                                              }
-                                            },
-                                            onSubmitted: (v) async {
-                                              String value = titleController.text;
-                                              if (value.trim().isNotEmpty) {
-                                                //  updateNoteTitle from my note_editor.dart
-                                                await editor.updateNoteTitle(this,
-                                                  //  get noteId passed in stateful widget
-                                                  widget.noteId,
-                                                  //  then update title
-                                                  value.trim(),
-                                                );
-                                                setState(() {
-                                                  noteTitle = value.trim();
-                                                });
-                                              }
-                                            },
-                                          )
-                                          : GestureDetector(
-                                            onTap: () => {
-                                              saveActiveRow()
-                                            },
-                                            child: Container(
-                                              child: Text(
-                                                noteTitle ?? "Untitled Note",
+                                        return activeRowId == null
+                                            ? TextField(
+                                                maxLines: null,
+                                                controller: titleController,
                                                 style: TextStyle(
                                                   color: AppColors.textMain,
                                                   fontSize: 30,
                                                   height: 1,
-                                                  fontWeight: FontWeight.w900,
+                                                  fontWeight:
+                                                      FontWeight.w900,
                                                 ),
+                                                decoration: InputDecoration(
+                                                  hintText: "Edit Title",
+                                                  hintStyle: TextStyle(
+                                                    color: AppColors
+                                                        .textMain
+                                                        .withAlpha(100),
+                                                    fontSize: 30,
+                                                    height: 1,
+                                                    fontWeight:
+                                                        FontWeight.w900,
+                                                  ),
+                                                  border: InputBorder.none,
+                                                  isDense: true,
+                                                  contentPadding:
+                                                      EdgeInsets.zero,
+                                                ),
+                                                //  SAVE TITLE
+                                                onTapOutside: (v) async {
+                                                  String value =
+                                                      titleController.text;
+                                                  if (value
+                                                      .trim()
+                                                      .isNotEmpty) {
+                                                    //  updateNoteTitle from my note_editor.dart
+                                                    await editor
+                                                        .updateNoteTitle(
+                                                          this,
+                                                          //  get noteId passed in stateful widget
+                                                          widget.noteId,
+                                                          //  then update title
+                                                          value.trim(),
+                                                        );
+                                                    setState(() {
+                                                      noteTitle = value
+                                                          .trim();
+                                                    });
+                                                  }
+                                                },
+                                                onSubmitted: (v) async {
+                                                  String value =
+                                                      titleController.text;
+                                                  if (value
+                                                      .trim()
+                                                      .isNotEmpty) {
+                                                    //  updateNoteTitle from my note_editor.dart
+                                                    await editor
+                                                        .updateNoteTitle(
+                                                          this,
+                                                          //  get noteId passed in stateful widget
+                                                          widget.noteId,
+                                                          //  then update title
+                                                          value.trim(),
+                                                        );
+                                                    setState(() {
+                                                      noteTitle = value
+                                                          .trim();
+                                                    });
+                                                  }
+                                                },
                                               )
-                                            ),
-                                          );
+                                            : GestureDetector(
+                                                onTap: () => {
+                                                  saveActiveRow(),
+                                                },
+                                                child: Container(
+                                                  child: Text(
+                                                    noteTitle ??
+                                                        "Untitled Note",
+                                                    style: TextStyle(
+                                                      color: AppColors
+                                                          .textMain,
+                                                      fontSize: 30,
+                                                      height: 1,
+                                                      fontWeight:
+                                                          FontWeight.w900,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
                                       },
-                                    ),                          
+                                    ),
                                   ),
                                   SizedBox(height: spacing),
                                   //  LIVE LIST of ALL ROWS (TOPIC + INFO)
                                   StreamBuilder<List<ContentItem>>(
-                                    stream: editor.streamContentItems(this, widget.noteId),
+                                    stream: editor.streamContentItems(
+                                      this,
+                                      widget.noteId,
+                                    ),
                                     builder: (context, snapshot) {
                                       //  check for errors
                                       if (snapshot.hasError) {
@@ -495,7 +770,9 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                             left: leftColWidth + 20,
                                             right: 20,
                                           ),
-                                          child: Text("Something went wrong: ${snapshot.error}"),
+                                          child: Text(
+                                            "Something went wrong: ${snapshot.error}",
+                                          ),
                                         );
                                       }
                                       if (!snapshot.hasData) {
@@ -509,51 +786,69 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                       }
 
                                       //  start with an inital row
-                                      List<ContentItem> rows = snapshot.data!;
+                                      List<ContentItem> rows =
+                                          snapshot.data!;
                                       currrows = rows;
                                       if (rows.isEmpty) {
                                         if (!hasCreatedInitialRow) {
                                           hasCreatedInitialRow = true;
 
                                           //  create initial row + set its id as the active id
-                                          editor.addContentRow(this, noteId: widget.noteId).then((newRowId) {
-                                            hasCreatedInitialRow = false;
+                                          editor
+                                              .addContentRow(
+                                                this,
+                                                noteId: widget.noteId,
+                                              )
+                                              .then((newRowId) {
+                                                hasCreatedInitialRow =
+                                                    false;
 
-                                            //  set this as the currently active row
-                                            setState(() {
-                                              activeRowId = newRowId;
-                                              topicController.clear();
-                                              infoController.clear();
-                                            });
+                                                //  set this as the currently active row
+                                                setState(() {
+                                                  activeRowId = newRowId;
+                                                  topicController.clear();
+                                                  infoController.clear();
+                                                });
 
-                                            //  same thing as while ago: wait + change focus
-                                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                                              topicFocus.requestFocus();
-                                            });
-                                          });
+                                                //  same thing as while ago: wait + change focus
+                                                WidgetsBinding.instance
+                                                    .addPostFrameCallback((
+                                                      _,
+                                                    ) {
+                                                      topicFocus
+                                                          .requestFocus();
+                                                    });
+                                              });
                                         }
                                         return Padding(
                                           padding: EdgeInsets.only(
                                             left: leftColWidth + 20,
                                             right: 20,
                                           ),
-                                          child: Text("Creating first row..."),
+                                          child: Text(
+                                            "Creating first row...",
+                                          ),
                                         );
                                       }
 
                                       //  creates list for rows
                                       return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: rows.asMap().entries.map((entry) {
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: rows.asMap().entries.map((
+                                          entry,
+                                        ) {
                                           int index = entry.key;
                                           //  get current item being drawn
                                           ContentItem item = entry.value;
 
                                           //  this is true if this specific row is active
-                                          bool isActive = item.id == activeRowId;
+                                          bool isActive =
+                                              item.id == activeRowId;
 
                                           return Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               //FRONTEND: Left Side (TOPIC)
                                               Container(
@@ -561,223 +856,501 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                 constraints: BoxConstraints(
                                                   minHeight: spacing,
                                                 ),
-                                                padding: EdgeInsets.symmetric(horizontal: 16),
-                                                alignment: Alignment.topRight,
+                                                padding:
+                                                    EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                    ),
+                                                alignment:
+                                                    Alignment.topRight,
                                                 child: isActive
                                                     ? Container(
-                                                        padding: EdgeInsets.symmetric(horizontal: 10),
+                                                        padding:
+                                                            EdgeInsets.symmetric(
+                                                              horizontal:
+                                                                  10,
+                                                            ),
                                                         decoration: BoxDecoration(
-                                                          color: activeOverlay,
-                                                          borderRadius: BorderRadius.circular(5),
+                                                          color:
+                                                              activeOverlay,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                5,
+                                                              ),
                                                         ),
-                                                        child: TextField(
-                                                          //  bind to its own controller and focus
-                                                          onTapOutside:(v){
-                                                            saveActiveRow();
+                                                        child: CallbackShortcuts(
+                                                          bindings: <ShortcutActivator, VoidCallback>{
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .keyB,
+                                                              control: true,
+                                                            ): () => toggleBold(
+                                                              topicController,
+                                                            ),
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .keyB,
+                                                              meta: true,
+                                                            ): () => toggleBold(
+                                                              topicController,
+                                                            ),
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .keyI,
+                                                              control: true,
+                                                            ): () =>
+                                                                toggleItalics(
+                                                                  topicController,
+                                                                ),
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .keyI,
+                                                              meta: true,
+                                                            ): () =>
+                                                                toggleItalics(
+                                                                  topicController,
+                                                                ),
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .digit8,
+                                                              control: true,
+                                                            ): () =>
+                                                                toggleList(
+                                                                  topicController,
+                                                                ),
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .digit8,
+                                                              meta: true,
+                                                            ): () =>
+                                                                toggleList(
+                                                                  topicController,
+                                                                ),
+                                                          
                                                           },
-                                                          controller: topicController,
-                                                          focusNode: topicFocus,
-                                                          textAlign: TextAlign.right,
-                                                          maxLines: null,
-                                                          decoration: InputDecoration(
-                                                            border: InputBorder.none,
-                                                            contentPadding: EdgeInsets.zero,
-                                                            hintText: "Topic",
-                                                            isDense: true,
-                                                          ),
-                                                          style: TextStyle(
-                                                            color: AppColors.textMain,
-                                                            fontSize: 15,
-                                                            height: 2.0,
-                                                            leadingDistribution: TextLeadingDistribution.even,
-                                                            fontWeight: FontWeight.w900,
-                                                          ),
-                                                          //  TO INFORMATION if double space
-                                                          onChanged: (value) async {
-                                                            if (value.endsWith('  ')) {
-                                                              //  erase the spaces
-                                                                String cleanedTopic = value.substring(0, value.length - 2);
+                                                          child: TextField(
+                                                            //  bind to its own controller and focus
+                                                            onTapOutside: (
+                                                              v,
+                                                            ) {},
+                                                            // (v) {
+                                                            //   saveActiveRow();
+                                                            // },
+                                                            controller:
+                                                                topicController,
+                                                            focusNode:
+                                                                topicFocus,
+                                                            textAlign:
+                                                                TextAlign
+                                                                    .right,
+                                                            maxLines: null,
+                                                            decoration: InputDecoration(
+                                                              border:
+                                                                  InputBorder
+                                                                      .none,
+                                                              contentPadding:
+                                                                  EdgeInsets
+                                                                      .zero,
+                                                              hintText:
+                                                                  "Topic",
+                                                              isDense: true,
+                                                            ),
+                                                            style: TextStyle(
+                                                              color: AppColors
+                                                                  .textMain,
+                                                              fontSize: 15,
+                                                              height: 2.0,
+                                                              leadingDistribution:
+                                                                  TextLeadingDistribution
+                                                                      .even,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w900,
+                                                            ),
+                                                            //  TO INFORMATION if double space
+                                                            onChanged: (value) async {
+                                                              if (value
+                                                                  .endsWith(
+                                                                    '  ',
+                                                                  )) {
+                                                                //  erase the spaces
+                                                                String
+                                                                cleanedTopic =
+                                                                    value.substring(
+                                                                      0,
+                                                                      value.length -
+                                                                          2,
+                                                                    );
                                                                 //  set
-                                                                topicController.text = cleanedTopic;
-                                                                topicController.selection = TextSelection.collapsed(offset: cleanedTopic.length);
+                                                                topicController
+                                                                        .text =
+                                                                    cleanedTopic;
+                                                                topicController
+                                                                    .selection = TextSelection.collapsed(
+                                                                  offset: cleanedTopic
+                                                                      .length,
+                                                                );
 
-                                                              saveTopic(value,item.id);
-                                                              
-                                                              //  jump cursor from Topic -> respective Info
-                                                              infoFocus.requestFocus();
-                                                            }
-                                                            
-                                                          },
+                                                                saveTopic(
+                                                                  value,
+                                                                  item.id,
+                                                                );
+
+                                                                //  jump cursor from Topic -> respective Info
+                                                                infoFocus
+                                                                    .requestFocus();
+                                                              }
+                                                            },
+                                                          ),
                                                         ),
                                                       )
-                                                      //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
+                                                    //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
                                                     : GestureDetector(
                                                         onTap: () {
-                                                          selectRowForEdit(item);
-                                                          WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                            topicFocus.requestFocus();
-                                                          });
+                                                          selectRowForEdit(
+                                                            item,
+                                                          );
+                                                          WidgetsBinding
+                                                              .instance
+                                                              .addPostFrameCallback((
+                                                                duration,
+                                                              ) {
+                                                                topicFocus
+                                                                    .requestFocus();
+                                                              });
                                                         },
-                                                        child: Text(
-                                                          item.topic.isEmpty ? "Untitled Topic" : item.topic,
-                                                          textAlign: TextAlign.right,
-                                                          style: TextStyle(
-                                                            color: item.topic.isEmpty ? AppColors.textMain.withAlpha(50) : AppColors.textMain,
-                                                            fontSize: 15,
-                                                            height: 2.0,
-                                                            leadingDistribution: TextLeadingDistribution.even,
-                                                            fontWeight: FontWeight.w900,
-                                                          ),
-                                                        ),
+                                                        child:
+                                                            item
+                                                                .topic
+                                                                .isEmpty
+                                                            ? Text(
+                                                                "Untitled Topic",
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .right,
+                                                                style: TextStyle(
+                                                                  color: AppColors
+                                                                      .textMain
+                                                                      .withAlpha(
+                                                                        50,
+                                                                      ),
+                                                                  fontSize:
+                                                                      15,
+                                                                  height:
+                                                                      2.0,
+                                                                  leadingDistribution:
+                                                                      TextLeadingDistribution
+                                                                          .even,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w900,
+                                                                ),
+                                                              )
+                                                            : Text.rich(
+                                                                // TextSpan(text:item.topic))
+                                                                formatText(
+                                                                  item.topic,
+                                                                  style: TextStyle(
+                                                                    color: AppColors
+                                                                        .textMain,
+                                                                    fontSize:
+                                                                        15,
+                                                                    height:
+                                                                        2.0,
+                                                                    leadingDistribution:
+                                                                        TextLeadingDistribution.even,
+                                                                    fontWeight:
+                                                                        FontWeight.w900,
+                                                                  ),
+                                                                ),
+                                                              ),
                                                       ),
                                               ),
                                               //FRONTEND: Right Side (INFO)
                                               Expanded(
                                                 child: Container(
-                                                  constraints: BoxConstraints(minHeight: spacing),
-                                                  color: isActive ? activeOverlay : Colors.transparent,
-                                                  padding: EdgeInsets.symmetric(horizontal: 20),
+                                                  constraints:
+                                                      BoxConstraints(
+                                                        minHeight: spacing,
+                                                      ),
+                                                  color: isActive
+                                                      ? activeOverlay
+                                                      : Colors.transparent,
+                                                  padding:
+                                                      EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                      ),
                                                   child: isActive
-                                                        //  IF being used, then show TextFields
+                                                      //  IF being used, then show TextFields
                                                       ? Row(
                                                           crossAxisAlignment:
-                                                              CrossAxisAlignment.start,
+                                                              CrossAxisAlignment
+                                                                  .start,
                                                           children: [
                                                             Expanded(
-                                                              child: TextField(
-                                                                //  bind to its own controller and focus
-                                                                onTapOutside:(v){
-                                                                  saveActiveRow();
+                                                              child: CallbackShortcuts(
+                                                                bindings: <ShortcutActivator, VoidCallback>{
+                                                                  const SingleActivator(
+                                                                    LogicalKeyboardKey
+                                                                        .keyB,
+                                                                    control:
+                                                                        true,
+                                                                  ): () =>
+                                                                      toggleBold(
+                                                                        infoController,
+                                                                      ),
+                                                                  const SingleActivator(
+                                                                    LogicalKeyboardKey
+                                                                        .keyB,
+                                                                    meta:
+                                                                        true,
+                                                                  ): () =>
+                                                                      toggleBold(
+                                                                        infoController,
+                                                                      ),
+                                                                  const SingleActivator(
+                                                                    LogicalKeyboardKey
+                                                                        .keyI,
+                                                                    control:
+                                                                        true,
+                                                                  ): () =>
+                                                                      toggleItalics(
+                                                                        infoController,
+                                                                      ),
+                                                                  const SingleActivator(
+                                                                    LogicalKeyboardKey
+                                                                        .keyI,
+                                                                    meta:
+                                                                        true,
+                                                                  ): () =>
+                                                                      toggleItalics(
+                                                                        infoController,
+                                                                      ),
+                                                                    const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .digit8,
+                                                              control: true,
+                                                            ): () =>
+                                                                toggleList(
+                                                                  infoController,
+                                                                ),
+                                                            const SingleActivator(
+                                                              LogicalKeyboardKey
+                                                                  .digit8,
+                                                              meta: true,
+                                                            ): () =>
+                                                                toggleList(
+                                                                  infoController,
+                                                                ),
+                                                          
                                                                 },
-                                                                controller: infoController,
-                                                                focusNode: infoFocus,
-                                                                maxLines: null,
-                                                                decoration: InputDecoration(
-                                                                  hintText: "Information",
-                                                                  isDense: true,
-                                                                  border: InputBorder.none,
-                                                                  contentPadding: EdgeInsets.zero,
-                                                                ),
-                                                                style: TextStyle(
-                                                                  color: AppColors.textMain,
-                                                                  fontSize: 15,
-                                                                  height: 2.0,
-                                                                  leadingDistribution: TextLeadingDistribution.even,
-                                                                ),
+                                                                child: TextField(
+                                                                  //  bind to its own controller and focus
+                                                                  onTapOutside:
+                                                                      (
+                                                                        v,
+                                                                      ) {},
+                                                                  // (v) {
+                                                                  //   saveActiveRow();
+                                                                  // },
+                                                                  controller:
+                                                                      infoController,
+                                                                  focusNode:
+                                                                      infoFocus,
+                                                                  maxLines:
+                                                                      null,
+                                                                  decoration: InputDecoration(
+                                                                    hintText: "Information",
+                                                                    isDense:
+                                                                        true,
+                                                                    border:
+                                                                        InputBorder.none,
+                                                                    contentPadding:
+                                                                        EdgeInsets.zero,
+                                                                  ),
+                                                                  style: TextStyle(
+                                                                    color: AppColors
+                                                                        .textMain,
+                                                                    fontSize:
+                                                                        15,
+                                                                    height:
+                                                                        2.0,
+                                                                    leadingDistribution:
+                                                                        TextLeadingDistribution.even,
+                                                                  ),
 
-                                                                //  NEXT TOPIC if double space
-                                                                onChanged: (value) async {
-                                                                  if (value.endsWith('  ')) {
-                                                                    //  erase the spaces
-                                                                    String cleanedInfo = value.substring(0, value.length - 2);
-                                                                    //  set
-                                                                    infoController.text = cleanedInfo;
-                                                                    infoController.selection = TextSelection.collapsed(offset: cleanedInfo.length);
-
-                                                                    saveInfo(value, item);
-                                                                    //  since we on diff row now,
-                                                                    //  set active row id to: not this one
-                                                                    activeRowId = null;
-
-                                                                    //  two options:
-                                                                    //  (1) if another row exists below, jump to its TOPIC
-                                                                    //  (2) if not, make a new one right below like QUIZLET and THEN
-                                                                    //  jump to its TOPIC
-                                                                    if (index + 1 < rows.length) {
-                                                                      await selectRowForEdit(rows[index + 1]);
-                                                                      WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                                        topicFocus.requestFocus();
-                                                                      });
-                                                                    } else {
-                                                                      //  prepare id of new row
-                                                                      String newId = await editor.addContentRow(
-                                                                        this, noteId: widget.noteId,
+                                                                  //  NEXT TOPIC if double space
+                                                                  onChanged: (value) async {
+                                                                    if (value
+                                                                        .endsWith(
+                                                                          '  ',
+                                                                        )) {
+                                                                      //  erase the spaces
+                                                                      String
+                                                                      cleanedInfo = value.substring(
+                                                                        0,
+                                                                        value.length -
+                                                                            2,
+                                                                      );
+                                                                      //  set
+                                                                      infoController.text =
+                                                                          cleanedInfo;
+                                                                      infoController
+                                                                          .selection = TextSelection.collapsed(
+                                                                        offset:
+                                                                            cleanedInfo.length,
                                                                       );
 
-                                                                      setState(() {
-                                                                        activeRowId = newId;
-                                                                        topicController.clear();
-                                                                        infoController.clear();
-                                                                      });
+                                                                      saveInfo(
+                                                                        value,
+                                                                        item,
+                                                                      );
+                                                                      //  since we on diff row now,
+                                                                      //  set active row id to: not this one
+                                                                      activeRowId =
+                                                                          null;
 
-                                                                      //  focus
-                                                                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                                        topicFocus.requestFocus();
-                                                                      });
+                                                                      //  two options:
+                                                                      //  (1) if another row exists below, jump to its TOPIC
+                                                                      //  (2) if not, make a new one right below like QUIZLET and THEN
+                                                                      //  jump to its TOPIC
+                                                                      if (index + 1 <
+                                                                          rows.length) {
+                                                                        await selectRowForEdit(
+                                                                          rows[index + 1],
+                                                                        );
+                                                                        WidgetsBinding.instance.addPostFrameCallback((
+                                                                          duration,
+                                                                        ) {
+                                                                          topicFocus.requestFocus();
+                                                                        });
+                                                                      } else {
+                                                                        //  prepare id of new row
+                                                                        String
+                                                                        newId = await editor.addContentRow(
+                                                                          this,
+                                                                          noteId: widget.noteId,
+                                                                        );
+
+                                                                        setState(() {
+                                                                          activeRowId = newId;
+                                                                          topicController.clear();
+                                                                          infoController.clear();
+                                                                        });
+
+                                                                        //  focus
+                                                                        WidgetsBinding.instance.addPostFrameCallback((
+                                                                          _,
+                                                                        ) {
+                                                                          topicFocus.requestFocus();
+                                                                        });
+                                                                      }
                                                                     }
-                                                                  }
-                                                                  if (value.endsWith('\n\n')) {
-                                                                    //  erase the spaces
-                                                                    String cleanedInfo = value.substring(0, value.length - 2);
-                                                                    //  set
-                                                                    infoController.text = cleanedInfo;
-                                                                    infoController.selection = TextSelection.collapsed(offset: cleanedInfo.length);
+                                                                    if (value
+                                                                        .endsWith(
+                                                                          '\n\n',
+                                                                        )) {
+                                                                      //  erase the spaces
+                                                                      String
+                                                                      cleanedInfo = value.substring(
+                                                                        0,
+                                                                        value.length -
+                                                                            2,
+                                                                      );
+                                                                      //  set
+                                                                      infoController.text =
+                                                                          cleanedInfo;
+                                                                      infoController
+                                                                          .selection = TextSelection.collapsed(
+                                                                        offset:
+                                                                            cleanedInfo.length,
+                                                                      );
 
-                                                                    //  SAVE PROGRESS to firestore
-                                                                    await editor.updateContentRow(
-                                                                      this,
-                                                                      noteId: widget.noteId,
-                                                                      contentId: item.id,
-                                                                      topic: topicController.text,
-                                                                      information: cleanedInfo,
-                                                                    );
-
-                                                                    //  since we on diff row now,
-                                                                    //  set active row id to: not this one
-                                                                    activeRowId = null;
-
-                                                                    //  two options:
-                                                                    //  (2) if not, make a new one right below like QUIZLET and THEN
-                                                                    //  jump to its TOPIC
-                                                                    {
-                                                                      //  prepare id of new row
-                                                                      String newId = await editor.addContentRow(
+                                                                      //  SAVE PROGRESS to firestore
+                                                                      await editor.updateContentRow(
                                                                         this,
-                                                                        noteId: widget.noteId,
-                                                                        topic: item.topic,
-                                                                        position: item.position+1
+                                                                        noteId:
+                                                                            widget.noteId,
+                                                                        contentId:
+                                                                            item.id,
+                                                                        topic:
+                                                                            topicController.text,
+                                                                        information:
+                                                                            cleanedInfo,
                                                                       );
 
-                                                                      setState(() {
-                                                                        activeRowId = newId;
-                                                                        infoController.clear();
-                                                                      });
+                                                                      //  since we on diff row now,
+                                                                      //  set active row id to: not this one
+                                                                      activeRowId =
+                                                                          null;
 
-                                                                      //  focus
-                                                                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                                        infoFocus.requestFocus();
-                                                                      });
+                                                                      //  two options:
+                                                                      //  (2) if not, make a new one right below like QUIZLET and THEN
+                                                                      //  jump to its TOPIC
+                                                                      {
+                                                                        //  prepare id of new row
+                                                                        String
+                                                                        newId = await editor.addContentRow(
+                                                                          this,
+                                                                          noteId: widget.noteId,
+                                                                          topic: item.topic,
+                                                                          position: item.position + 1,
+                                                                        );
+
+                                                                        setState(() {
+                                                                          activeRowId = newId;
+                                                                          infoController.clear();
+                                                                        });
+
+                                                                        //  focus
+                                                                        WidgetsBinding.instance.addPostFrameCallback((
+                                                                          _,
+                                                                        ) {
+                                                                          infoFocus.requestFocus();
+                                                                        });
+                                                                      }
                                                                     }
-                                                                  }
-                                                                },
+                                                                  },
+                                                                ),
                                                               ),
                                                             ),
 
                                                             //  FRONTEND: Row Buttons
                                                             SizedBox(
-                                                              height: spacing,
+                                                              height:
+                                                                  spacing,
                                                               child: Row(
-                                                                mainAxisSize: MainAxisSize.min,
-                                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                                mainAxisSize:
+                                                                    MainAxisSize
+                                                                        .min,
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .center,
                                                                 children: [
                                                                   //  BUTTON FOR INSERTING ABOVE THE NOTE
                                                                   Tooltip(
                                                                     message: "Insert Above",
                                                                     child: InkWell(
-                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                            4,
+                                                                          ),
                                                                       onTap: () async {
-                                                                        if (activeRowId != null) {await saveActiveRow();}
+                                                                        if (activeRowId !=
+                                                                            null) {
+                                                                          await saveActiveRow();
+                                                                        }
 
                                                                         //  create id of new roww
                                                                         //  (same as this one being pressed cz it's above)
                                                                         //  and everything below it gets updated by +1
-                                                                        String newId = await editor.addContentRow(
-                                                                              this,
-                                                                              noteId: widget.noteId,
-                                                                              topic: '',
-                                                                              information: '',
-                                                                              position: item.position,
-                                                                            );
+                                                                        String
+                                                                        newId = await editor.addContentRow(
+                                                                          this,
+                                                                          noteId: widget.noteId,
+                                                                          topic: '',
+                                                                          information: '',
+                                                                          position: item.position,
+                                                                        );
 
                                                                         setState(() {
                                                                           activeRowId = newId;
@@ -786,54 +1359,76 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                         });
 
                                                                         //  yeah same thing: change focus after waiting a bit
-                                                                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                                        WidgetsBinding.instance.addPostFrameCallback((
+                                                                          _,
+                                                                        ) {
                                                                           topicFocus.requestFocus();
                                                                         });
                                                                       },
                                                                       child: Padding(
-                                                                        padding: EdgeInsets.all(4),
+                                                                        padding: EdgeInsets.all(
+                                                                          4,
+                                                                        ),
                                                                         child: Icon(
-                                                                          Icons.add_circle_outline, size: 20, color: AppColors.forwardBlue,
-                                                                        )
-                                                                      )
-                                                                    )
+                                                                          Icons.add_circle_outline,
+                                                                          size: 20,
+                                                                          color: AppColors.forwardBlue,
+                                                                        ),
+                                                                      ),
+                                                                    ),
                                                                   ),
-                                                                  
+
                                                                   //  BUTTON FOR EDITING
                                                                   //  if this row is active, save it.
                                                                   //  otherwise, open for editing and showw 'Edit'
                                                                   Tooltip(
-                                                                    message: isActive ? "Save" : "Edit",
+                                                                    message:
+                                                                        isActive
+                                                                        ? "Save"
+                                                                        : "Edit",
                                                                     child: InkWell(
-                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                            4,
+                                                                          ),
                                                                       onTap: () async {
                                                                         if (isActive) {
                                                                           await saveActiveRow();
                                                                         } else {
-                                                                          await selectRowForEdit(item);
+                                                                          await selectRowForEdit(
+                                                                            item,
+                                                                          );
                                                                           WidgetsBinding.instance.addPostFrameCallback((duration) {
                                                                             topicFocus.requestFocus();
                                                                           });
                                                                         }
                                                                       },
                                                                       child: Padding(
-                                                                        padding: EdgeInsets.all(4),
+                                                                        padding: EdgeInsets.all(
+                                                                          4,
+                                                                        ),
                                                                         child: Icon(
-                                                                          Icons.check_rounded, size: 20, color: AppColors.flashcards,
-                                                                        )
-                                                                      )
-                                                                    )
+                                                                          Icons.check_rounded,
+                                                                          size: 20,
+                                                                          color: AppColors.flashcards,
+                                                                        ),
+                                                                      ),
+                                                                    ),
                                                                   ),
 
                                                                   //  BUTTON FOR DELETING
                                                                   Tooltip(
                                                                     message: "Delete",
                                                                     child: InkWell(
-                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                            4,
+                                                                          ),
                                                                       onTap: () async {
                                                                         //  if deleting active row then clear activeid first
                                                                         //  then gaur
-                                                                        if (activeRowId == item.id) {
+                                                                        if (activeRowId ==
+                                                                            item.id) {
                                                                           setState(() {
                                                                             activeRowId = null;
                                                                             topicController.clear();
@@ -848,12 +1443,16 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                                         );
                                                                       },
                                                                       child: Padding(
-                                                                        padding: EdgeInsets.all(4),
+                                                                        padding: EdgeInsets.all(
+                                                                          4,
+                                                                        ),
                                                                         child: Icon(
-                                                                          Icons.delete_outline_rounded, size: 20, color:AppColors.backwardRed,
-                                                                        )
-                                                                      )
-                                                                    )
+                                                                          Icons.delete_outline_rounded,
+                                                                          size: 20,
+                                                                          color: AppColors.backwardRed,
+                                                                        ),
+                                                                      ),
+                                                                    ),
                                                                   ),
                                                                 ],
                                                               ),
@@ -864,51 +1463,85 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                                                         //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
                                                         GestureDetector(
                                                           onTap: () {
-                                                            selectRowForEdit(item);
-                                                            WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                              topicFocus.requestFocus();
-                                                            });
+                                                            selectRowForEdit(
+                                                              item,
+                                                            );
+                                                            WidgetsBinding
+                                                                .instance
+                                                                .addPostFrameCallback((
+                                                                  duration,
+                                                                ) {
+                                                                  topicFocus
+                                                                      .requestFocus();
+                                                                });
                                                           },
-                                                          child: Text(
-                                                            item.information.isEmpty ? "Click to add information..." : item.information,
-                                                            textAlign: TextAlign.left,
-                                                            style: TextStyle(
-                                                              color: item.information.isEmpty ? AppColors.textMain.withAlpha(50) : AppColors.textMain,
-                                                              fontSize: 15,
-                                                              height: 2.0,
-                                                              leadingDistribution: TextLeadingDistribution.even,
-                                                            ),
-                                                          ),
+                                                          child:
+                                                              item
+                                                                  .information
+                                                                  .isEmpty
+                                                              ? Text(
+                                                                  "Click to add information...",
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .left,
+                                                                  style: TextStyle(
+                                                                    color: AppColors
+                                                                        .textMain
+                                                                        .withAlpha(
+                                                                          50,
+                                                                        ),
+                                                                    fontSize:
+                                                                        15,
+                                                                    height:
+                                                                        2.0,
+                                                                    leadingDistribution:
+                                                                        TextLeadingDistribution.even,
+                                                                  ),
+                                                                )
+                                                              : Text.rich(
+                                                                  // TextSpan(text:item.topic))
+                                                                  formatText(
+                                                                    item.information,
+                                                                    style: TextStyle(
+                                                                      color:
+                                                                          AppColors.textMain,
+                                                                      fontSize:
+                                                                          15,
+                                                                      height:
+                                                                          2.0,
+                                                                      leadingDistribution:
+                                                                          TextLeadingDistribution.even,
+                                                                    ),
+                                                                  ),
+                                                                ),
                                                         ),
-                                                  ),
                                                 ),
-                                              ],
-                                            );
-                                          }).toList(),
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
+                                              ),
+                                            ],
+                                          );
+                                        }).toList(),
+                                      );
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        )
+                        ),
                       );
                     }
                   )
                 ),
-              )
-            ]
-          )
-        )
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  
-  void setTitle(str){
-    setState((){
+  void setTitle(str) {
+    setState(() {
       noteTitle = str;
     });
   }
@@ -936,19 +1569,13 @@ class CornellPaper extends CustomPainter {
     paint.color = lColor;
     paint.strokeWidth = 1.0;
     for (double i = spacing; i < s.height; i += spacing) {
-      c.drawLine(
-        Offset(divider, i),
-        Offset(s.width, i),
-        paint);
+      c.drawLine(Offset(divider, i), Offset(s.width, i), paint);
     }
 
     final dividerPaint = Paint();
     dividerPaint.color = dColor;
     dividerPaint.strokeWidth = 2.0;
-    c.drawLine(
-      Offset(divider, 0),
-      Offset(divider, s.height),
-      dividerPaint);
+    c.drawLine(Offset(divider, 0), Offset(divider, s.height), dividerPaint);
   }
 
   @override
@@ -958,5 +1585,4 @@ class CornellPaper extends CustomPainter {
         oldDelegate.lColor != lColor ||
         oldDelegate.dColor != dColor;
   }
-
 }
