@@ -1,11 +1,7 @@
 import 'package:appdev_project/services/authentication.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/services.dart';
 
-import '../firebase_options.dart';
 import '../databases/database.dart';
 import '../services/note_editor.dart';
 import '../themes/colors.dart';
@@ -45,7 +41,7 @@ class UiBuilder {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: AppColors.textMain,
-          fontSize: 28,
+          fontSize: (MediaQuery.sizeOf(caller.context).width < 600)?20:28,
           fontWeight: FontWeight.w900,
           height: 1.1,
         ),
@@ -63,7 +59,7 @@ class UiBuilder {
           padding: EdgeInsets.only(top: 2),
           child: RichText(
             text: TextSpan(
-              style: TextStyle(color: AppColors.textMain, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: AppColors.textMain, fontSize: (MediaQuery.sizeOf(caller.context).width < 600)?10:13, fontWeight: FontWeight.bold),
               children: [
                 TextSpan(text: "Arranged by: "),
                 TextSpan(text: sortBy,
@@ -76,7 +72,7 @@ class UiBuilder {
     }
 
     List<Widget> leadingWidgets = [
-      SizedBox(width: 3)
+      SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?8:3)
     ];
 
     if (!disableMenu) {
@@ -92,16 +88,16 @@ class UiBuilder {
       leadingWidgets.add(backButton(caller, caller.context));
     }
 
-    double computedLead = 16;
-    if (!disableMenu) computedLead += 70;
-    if (!disableBack) computedLead += 80;
+    double computedLead = (MediaQuery.sizeOf(caller.context).width < 600)?5:16;
+    if (!disableMenu) computedLead += (MediaQuery.sizeOf(caller.context).width < 600)?70/1.5:70;
+    if (!disableBack) computedLead += (MediaQuery.sizeOf(caller.context).width < 600)?80/1.5:80;
     //if (enableSearch) computedLead += 285;
 
     return AppBar(
       backgroundColor: AppColors.bg,
       surfaceTintColor: Colors.transparent, 
       elevation: 0,
-      toolbarHeight: 85,
+      toolbarHeight: (MediaQuery.sizeOf(caller.context).width < 600)?80:85,
       title: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: isCentered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -110,17 +106,23 @@ class UiBuilder {
       centerTitle: isCentered,
       leadingWidth: computedLead,
       leading: Row(
-        spacing: 20,
+        spacing: (MediaQuery.sizeOf(caller.context).width < 600)?10:20,
         children: leadingWidgets,
       ),
       actions: [
         if (enableSearch)...[
+<<<<<<< HEAD
           searchBar(inSearch ?? TextEditingController(), onSearch, forSort,sortIndex??0, hintText: accessNote ? "Find in $title..." : ''),
           SizedBox(width: 15)
+=======
+          searchBar(inSearch ?? TextEditingController(), onSearch, forSort,sortIndex ?? 0,caller.context, hintText: accessNote ? "Find in $title..." : ''),
+          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:15)
+>>>>>>> cd181e08bc22a95e3b69565d42bc42ea88f11d68
         ],
-        SizedBox(width: 20),
+        SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:20),
         if (accessNote && !hideStudyAccess && caller.widget is! FlashcardPage)...[
           quickAccessStudyButton(
+            caller,
             accent: AppColors.flashcards,
             icon: Icons.style_outlined,
             tooltip: "Flashcards",
@@ -129,8 +131,9 @@ class UiBuilder {
               MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: caller.widget.userSettings, noteId: caller.widget.noteId, flashcard: true)));
             }
           ),
-          SizedBox(width: 20),
+          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?10:20),
           quickAccessStudyButton(
+            caller,
             accent: AppColors.fibs,
             icon: Icons.edit_note_rounded,
             tooltip: "Fill in the Blanks",
@@ -139,11 +142,11 @@ class UiBuilder {
               MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: caller.widget.userSettings, noteId: caller.widget.noteId, flashcard: false)));
             }
           ),
-          SizedBox(width: 30),
+          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?15:30),
         ],
         if (caller.widget.userSettings.user != null)
         Padding(
-          padding: EdgeInsets.only(right: 24),
+          padding: EdgeInsets.only(right: (MediaQuery.sizeOf(caller.context).width < 600)?10.0:24),
           child: pfpButton(caller)
         ),
       ],
@@ -220,9 +223,9 @@ class UiBuilder {
           Scaffold.of(context).openDrawer();
         }),
         child: SizedBox(
-          width: 50,
-          height: 50,
-          child: Icon(Icons.menu_rounded, color: AppColors.textMain, size: 35),
+          width: (MediaQuery.sizeOf(caller.context).width < 600)?50/1.5:50,
+          height: (MediaQuery.sizeOf(caller.context).width < 600)?50/1.5:50,
+          child: Icon(Icons.menu_rounded, color: AppColors.textMain, size: (MediaQuery.sizeOf(caller.context).width < 600)?35/1.5:35),
         ),
       ),
     );
@@ -255,18 +258,18 @@ class UiBuilder {
             }
           }),
           child: SizedBox(
-            width: size,
-            height: size,
+            width: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5:size,
+            height: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5:size,
             child: Icon(Icons.arrow_back_rounded,
             color: AppColors.forwardBlue,
-            size: size * 0.62),
+            size: (MediaQuery.sizeOf(caller.context).width < 600)?size/1.5:size * 0.62),
           )
         )
       )
     );
   }
 
-  static Widget quickAccessStudyButton({required Color accent, required IconData icon, required String tooltip, required VoidCallback onTap}) {
+  static Widget quickAccessStudyButton(caller,{required Color accent, required IconData icon, required String tooltip, required VoidCallback onTap}) {
     return Tooltip(
       message: tooltip,
       child: Container(
@@ -289,8 +292,8 @@ class UiBuilder {
             borderRadius: BorderRadius.circular(10),
             onTap: onTap,
             child: SizedBox(
-              width: 50,
-              height: 50,
+              width: (MediaQuery.sizeOf(caller.context).width < 600)?50/1.3:50,
+              height: (MediaQuery.sizeOf(caller.context).width < 600)?50/1.3:50,
               child: Icon(icon, color: accent, size: 25)
             )
           )
@@ -366,8 +369,8 @@ class UiBuilder {
         color: AppColors.tops,
         elevation: 2,
         shape: CircleBorder(),
-        child: const CircleAvatar(
-          radius: 25, // ADJUST FOR FRONTEND
+        child: CircleAvatar(
+          radius: (MediaQuery.sizeOf(caller.context).width < 600)?20:25, // ADJUST FOR FRONTEND
           backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
           backgroundColor: AppColors.tops,
         ),
@@ -695,6 +698,7 @@ static void confirmUser(BuildContext context, bool changePassword){
     void Function()? onSearch,
     void Function()? forSort,
     int sortIndex,
+    BuildContext context,
     {String hintText = ''}
   ) {
 >>>>>>> b448a139dd6e90344135777abef95d0f918429b4
@@ -706,8 +710,8 @@ static void confirmUser(BuildContext context, bool changePassword){
           elevation: 2,
           borderRadius: BorderRadius.circular(10),
           child: Container(
-            height: 50,
-            width: 300,
+            height: (MediaQuery.sizeOf(context).width < 600)?40:50,
+            width: (MediaQuery.sizeOf(context).width < 600)?100.0:300.0,
             padding: EdgeInsets.only(left: 14, right: 6),
             decoration: BoxDecoration(
               color: AppColors.tops,
@@ -738,16 +742,16 @@ static void confirmUser(BuildContext context, bool changePassword){
                 SizedBox(width: 5),
                 IconButton(
                   onPressed: onSearch,
-                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width < 600)?2:8),
                   constraints: BoxConstraints(),
-                  icon: Icon(Icons.search_rounded, color: AppColors.textMain, size: 30)
+                  icon: Icon(Icons.search_rounded, color: AppColors.textMain, size: (MediaQuery.sizeOf(context).width < 600)?25:30)
                 ),
               ]
             )
           )
         ),
         if (forSort != null)...[
-          SizedBox(width: 10),
+          SizedBox(width: (MediaQuery.sizeOf(context).width < 600)?6:10),
           Material(
             color: AppColors.tops,
             elevation: 2,
@@ -756,8 +760,8 @@ static void confirmUser(BuildContext context, bool changePassword){
               borderRadius: BorderRadius.circular(10),
               onTap: forSort,
               child: Container(
-                width: 50,
-                height: 50,
+                width: (MediaQuery.sizeOf(context).width < 600)?40:50,
+                height: (MediaQuery.sizeOf(context).width < 600)?40:50,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.borders.withAlpha(90))

@@ -373,8 +373,8 @@ class _NotebookPageState extends State<NotebookPage> {
           padding: EdgeInsets.symmetric(horizontal: 40, vertical: 40),//Expirement with padding to make them fit
           child:Wrap(
             direction: Axis.horizontal,
-            spacing: 22,//Experiment with to fit
-            runSpacing: 30,//Experiment with to fit
+            spacing: (MediaQuery.sizeOf(context).width < 600)?20:22,//Experiment with to fit
+            runSpacing: (MediaQuery.sizeOf(context).width < 600)?10:30,//Experiment with to fit
             alignment: WrapAlignment.start,
             children: [
               makerWidget(context,widget.userSettings,widget.notebook),

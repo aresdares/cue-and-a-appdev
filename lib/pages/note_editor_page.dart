@@ -449,7 +449,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
 =======
 >>>>>>> b448a139dd6e90344135777abef95d0f918429b4
     const double spacing = 30.0;
-    const double leftColWidth = 210.0;
+    double leftColWidth = (MediaQuery.sizeOf(context).width < 600)?120:210.0;
     final Color activeOverlay = AppColors.forwardBlue.withAlpha(50);
     return Scaffold(
       backgroundColor: AppColors.bg,
