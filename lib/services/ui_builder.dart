@@ -308,11 +308,24 @@ class UiBuilder {
       itemBuilder: (BuildContext context) => <PopupMenuEntry>[
           PopupMenuItem(
           onTap: () => confirmUser(context,false),
-          child: ListTile(title: Text('Change Email')),
+          child: Row(
+            children: [
+              Icon(Icons.mail_outline_rounded, color: AppColors.textMain, size: 20),
+              SizedBox(width: 10),
+              Text("Change Email", style: TextStyle(color: AppColors.textMain, fontSize: 15))
+            ]
+          )
         ),
         PopupMenuItem(
           onTap: () => confirmUser(context,true),
-          child: ListTile(title: Text('Change Password')),
+          child: Row(
+            children: [
+              Icon(Icons.lock_outline_rounded, color: AppColors.textMain, size: 20),
+              SizedBox(width: 10),
+              Text("Change Password", style: TextStyle(color: AppColors.textMain, fontSize: 15))
+            ]
+          )
+          //ListTile(title: Text('Change Password')),
         ),
         PopupMenuItem(
           value: 1,
@@ -320,9 +333,10 @@ class UiBuilder {
             Authentication auth = Authentication();
             caller.setState(() {
               print("logging out");
-              auth.signOut(); //logout();
+              Navigator.of(caller.context).popUntil((route) => route.isFirst); // FRONTEND: added as logging out in other areas other than dashboard puts an error
               print(caller.widget.userSettings);
               caller.widget.userSettings.clearUser();
+              auth.signOut(); //logout();
             });
           },
           child: Row(
@@ -356,26 +370,73 @@ static void confirmUser(BuildContext context, bool changePassword){
       builder: (BuildContext thisIsEditContext) {
         return StatefulBuilder(
           builder: (thisIsEditContext, setState) {
-            return AlertDialog(
-              title: Row(children: [Text("Confirm User Credentials")]),
-              content: SizedBox(
+            return Dialog(
+              backgroundColor: AppColors.tops,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15)
+              ),
+              child: Container(
+                width: 500,
+                padding: EdgeInsets.all(20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 20,
                   children: [
-                    Row(
-                      children: [
-                        Text("Confirm Password: "),
-                        SizedBox(
-                          width: 200,
-                          child: TextField(controller: textVal),
-                        ),
-                      ],
+                    Text(
+                      "Confirm User Credentials",
+                      style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900)
                     ),
+                    SizedBox(height: 20),
                     Row(
                       children: [
-                        ElevatedButton(
-                          onPressed: () async{
+                        SizedBox(
+                          width: 175,
+                          child: Text(
+                            "Confirm Password:",
+                            style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                          )
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: textVal,
+                            style: TextStyle(color: AppColors.textMain, fontSize: 16),
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
+                              ),
+                              isDense: true,
+                              filled: true,
+                              fillColor: AppColors.newFill,
+                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+                            ),
+                          )
+                        )
+                      ]
+                    ),
+                    SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        SizedBox(width: 50, height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.addLightBlue,
+                            foregroundColor: AppColors.borderSkyBlue,
+                            elevation: 2,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () async {
                             Authentication auth=Authentication();
                             SnackBar snackBar;
                             bool success=false;
@@ -394,19 +455,30 @@ static void confirmUser(BuildContext context, bool changePassword){
                             ScaffoldMessenger.of(context).clearSnackBars();
                             ScaffoldMessenger.of(context).showSnackBar(snackBar);
                             if (success){
+                              Navigator.pop(thisIsEditContext); //unsafe? FRONTEND (added to remove prev dialog)
                               changeAccount(context, changePassword);
                             }
                           },
-                          child: Text("Submit"),
-                        ),
-                        ElevatedButton(
+                          child: Icon(Icons.check_rounded, size: 30)
+                        )),
+                        SizedBox(width: 10),
+                        SizedBox(width: 50, height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.newFill,
+                            foregroundColor: AppColors.borders,
+                            elevation: 2,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
                           onPressed: () => Navigator.pop(thisIsEditContext),
-                          child: Text("Cancel"),
-                        ),
+                          child: Icon(Icons.close_rounded, size: 30)
+                        )),
                       ],
-                    ),
+                    )
                   ],
-                ),
+                )
               ),
             );
           },
@@ -425,26 +497,73 @@ static void confirmUser(BuildContext context, bool changePassword){
       builder: (BuildContext thisIsEditContext) {
         return StatefulBuilder(
           builder: (thisIsEditContext, setState) {
-            return AlertDialog(
-              title: Row(children: [Text("Change ${(changePassword)?"Password":"Email"}")]),
-              content: SizedBox(
+            return Dialog(
+              backgroundColor: AppColors.tops,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15)
+              ),
+              child: Container(
+                width: 500,
+                padding: EdgeInsets.all(20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 20,
                   children: [
-                    Row(
-                      children: [
-                        Text("New ${(changePassword)?"Password":"Email"}: "),
-                        SizedBox(
-                          width: 200,
-                          child: TextField(controller: textVal),
-                        ),
-                      ],
+                    Text(
+                      "Change ${(changePassword)?"Password":"Email"}",
+                      style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900)
                     ),
+                    SizedBox(height: 20),
                     Row(
                       children: [
-                        ElevatedButton(
-                          onPressed: () async{
+                        SizedBox(
+                          width: 150,
+                          child: Text(
+                            "New ${(changePassword)?"Password":"Email"}: ",
+                            style: TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)
+                          )
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: textVal,
+                            style: TextStyle(color: AppColors.textMain, fontSize: 16),
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: AppColors.borders.withAlpha(90))
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: AppColors.forwardBlue, width: 1.5)
+                              ),
+                              isDense: true,
+                              filled: true,
+                              fillColor: AppColors.newFill,
+                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+                            ),
+                          )
+                        )
+                      ]
+                    ),
+                    SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        SizedBox(width: 50, height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.addLightBlue,
+                            foregroundColor: AppColors.borderSkyBlue,
+                            elevation: 2,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () async {
                             Authentication auth=Authentication();
                             SnackBar snackBar;
                             if(!changePassword){
@@ -477,29 +596,31 @@ static void confirmUser(BuildContext context, bool changePassword){
                               }
                             }
                             ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                            //Double popping to go back to root widget
-                            Navigator.pop(thisIsEditContext);
-                            Navigator.pop(thisIsEditContext);
-                            //Pls reco something better
+                            Navigator.popUntil(thisIsEditContext, (route) => route.isFirst);
                             await Future.delayed(Duration(seconds: 5));
                             ScaffoldMessenger.of(context).clearSnackBars();
                           },
-                          child: Text("Submit"),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            //Double popping to go back to root widget
-                            Navigator.pop(thisIsEditContext);
-                            Navigator.pop(thisIsEditContext);
-                            //Pls reco something better
-                          },
-                          child: Text("Cancel"),
-                        ),
+                          child: Icon(Icons.check_rounded, size: 30)
+                        )),
+                        SizedBox(width: 10),
+                        SizedBox(width: 50, height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.newFill,
+                            foregroundColor: AppColors.borders,
+                            elevation: 2,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () => Navigator.popUntil(thisIsEditContext, (route) => route.isFirst), //FRONTEND: maybe this is a better one??
+                          child: Icon(Icons.close_rounded, size: 30)
+                        )),
                       ],
-                    ),
-                  ],
-                ),
-              ),
+                    )
+                  ]
+                )
+              )
             );
           },
         );
@@ -634,6 +755,10 @@ static void confirmUser(BuildContext context, bool changePassword){
 
   // Logic function. Ignore for frontend
   static Widget noteTitleBuilder(caller) {
+    if (caller.widget.userSettings.user == null ||
+        FirebaseAuth.instance.currentUser == null) {
+      return noteTitleText('');
+    } // FRONTEND: added to remove null type error on logging out
     //  TITLE + LISTENER
     return StreamBuilder<Note>(
       //  streamNote from my note_editor.dart

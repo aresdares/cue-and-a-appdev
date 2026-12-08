@@ -346,15 +346,32 @@ class _DashboardState extends State<Dashboard> {
                 Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text("From Search Results:"),
-                    ElevatedButton(
-                      onPressed: (){
-                        setState(() {
-                          keepSearched=false;
-                          refreshDashboard();
-                        });
-                      }, 
-                      child: Text("Remove Search Results")
+                    Text("From Search Results:",
+                    style: TextStyle(color: AppColors.textMain, fontSize: 15, fontWeight: FontWeight.bold)),
+                    SizedBox(width: 200,
+                      child: ElevatedButton(
+                        onPressed: (){
+                          setState(() {
+                            keepSearched=false;
+                            refreshDashboard();
+                          });
+                        }, 
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.textMain,
+                          foregroundColor: AppColors.tops,
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.refresh_rounded, size: 20),
+                            SizedBox(width: 10),
+                            Text("Reset Search",
+                            style: TextStyle(fontSize: 15))
+                          ],
+                        )
+                      )
                     )
                   ],
                 ),
