@@ -1,15 +1,12 @@
+import 'package:appdev_project/pages/dashboard_page.dart';
 import 'package:appdev_project/pages/note_editor_page.dart';
-import 'package:appdev_project/pages/test_home_page.dart';
-import 'package:appdev_project/services/authentication.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
-
-
-import './pages/note_editor_page.dart';
-import './pages/flashcard_page.dart';
+ 
+import './pages/login_page.dart';
+import './pages/flashcard_page.dart'; 
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,25 +17,7 @@ Future<void> main() async {
 
   User? user = FirebaseAuth.instance.currentUser;
 
-  if (user == null) {
-    try {
-      UserCredential cred =
-          await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: 'stephen_test@group4.com',
-        password: 'password123',
-      );
-      user = cred.user;
-    } catch (_) {
-      UserCredential cred =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: 'stephen_test@group4.com',
-        password: 'password123',
-      );
-      user = cred.user;
-    }
-  }
-  
-    print(user!.uid); // DEBUG
+    print(user != null ? user.uid : "no user"); // DEBUG
 
   final UserSettings userSettings = UserSettings(user: user);
   runApp(CueAndA(userSettings: userSettings));
@@ -58,24 +37,34 @@ class CueAndA extends StatelessWidget {
       title: "Cue and A",
       initialRoute: "/",
       routes: {
-        "/": (context) => TestHomepage(userSettings: userSettings,),
-        "/login": (context) => LogApp(userSettings: userSettings),
-        "/dashboard": (context) => Scaffold(), // DASHBOARD
-        "/editor": (context) => NoteEditorPage(userSettings: userSettings, noteId: "pVAR4EdsMejEHzWoqihN"), // NOTE EDITOR
-        "/flashcards": (context) => FlashcardPage(userSettings: userSettings, noteId: "pVAR4EdsMejEHzWoqihN", flashcard: true), // FLASHCARDS
+        "/": (context) => LogApp(userSettings: userSettings),
       }
     );
   }
 }
 
 class UserSettings{
-  User user;
+  User? user;
   String? uid;
   bool shuffle = true;
   bool filterWords = true;
   bool flashScoring = true;
 
-  UserSettings({required this.user}){
+  UserSettings({this.user}){
+    if(user != null){
+      this.uid = user!.uid;
+    }
+  }
+
+  void setUser(User user){
+    print("setting user");
+    this.user = user;
     this.uid = user.uid;
+  }
+
+  void clearUser(){
+    print("clearing user");
+    this.user = null;
+    this.uid = null;
   }
 }

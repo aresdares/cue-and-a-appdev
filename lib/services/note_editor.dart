@@ -24,8 +24,8 @@ class NoteEditor {
   }
 
   //  get user's notes
-  CollectionReference getNotesCollection(){
-    String uid=getCurrentUserId();
+  CollectionReference getNotesCollection(caller){
+    String uid = caller.widget.userSettings.uid;
     //  from firestore connection, 
     //  then open up 'users' via collection() 
     //  and fetch specifcially the user we want
@@ -34,25 +34,26 @@ class NoteEditor {
   }
 
   //  get contents of a notes
-  CollectionReference getContentsCollection(String noteId){
+  CollectionReference getContentsCollection(caller, String noteId){
     //  pass note id and get contents
-    return getNotesCollection().doc(noteId).collection('contents');
+    return getNotesCollection(caller).doc(noteId).collection('contents');
   }
   
   //  updates  the last modified date
-  Future <void> updateLastModified(String noteId) async{
+  Future <void> updateLastModified(caller,String noteId) async{
     //  pass note id and update in there the dateModified field
-    await getNotesCollection().doc(noteId).update({
-      'dateModified': Timestamp.now(),
+    Timestamp time = Timestamp.now();
+    await getNotesCollection(caller).doc(noteId).update({
+      'dateModified': time,
     });
   }
 
   //  listen to live changes being done on a single note
   //  USE THIS FOR THE NOTION-STYLE TITLE CHANGE THING
-  Stream<Note> streamNote(String noteId){
+  Stream<Note> streamNote(caller, String noteId){
     //  snapshots() keeps an open connection to the note
     //  for every change, push DocumentSnapshot
-    return getNotesCollection().doc(noteId).snapshots()
+    return getNotesCollection(caller).doc(noteId).snapshots()
     //  for every docsnap pushed, catch in map to do stuff
     .map(
       //  get each doc that firestore gives
@@ -67,7 +68,7 @@ class NoteEditor {
   }
 
   //  saves new title if user edits the header
-  Future<void> updateNoteTitle(String noteId, String newTitle) async {
+  Future<void> updateNoteTitle(caller,String noteId, String newTitle) async {
     try{
       //  get title
       //  return Unnamed Note if it wasn't given a name
@@ -77,7 +78,7 @@ class NoteEditor {
       }
 
       //  update otherwise 
-      await getNotesCollection().doc(noteId).update({
+      await getNotesCollection(caller).doc(noteId).update({
         'title':finalTitle,
         'dateModified':Timestamp.now(),
       });
@@ -89,9 +90,9 @@ class NoteEditor {
 
   //  listener for EVERY SINGLE CORNELL ROW
   //  every topic + definition
-  Stream<List<ContentItem>> streamContentItems(String noteId){
+  Stream<List<ContentItem>> streamContentItems(caller, String noteId){
     //  snapshsot on getContentsCollection itself instead of .doc
-    return getContentsCollection(noteId).orderBy('position',descending: false)
+    return getContentsCollection(caller,noteId).orderBy('position',descending: false)
       .snapshots()
       //  go thru EACH
       .map((snapshot){
@@ -104,7 +105,7 @@ class NoteEditor {
   }
 
   //  CRUD METHOD: CREATE content
-  Future<String> addContentRow({
+  Future<String> addContentRow(caller,{
     required String noteId,
     String topic='',
     String information='',
@@ -112,7 +113,7 @@ class NoteEditor {
   }) async {
     try{
 
-      QuerySnapshot snapshot=await getContentsCollection(noteId).get();
+      QuerySnapshot snapshot=await getContentsCollection(caller, noteId).get();
       
       List<ContentItem>contentList=snapshot.docs.map((doc){
         Map<String,dynamic> docData=doc.data() as Map<String,dynamic>;
@@ -132,7 +133,7 @@ class NoteEditor {
       for(var content in contentList) {
       if (content.position >= newItem.position)
         {
-          await getContentsCollection(noteId).
+          await getContentsCollection(caller,noteId).
           doc(content.id).
           update({
             'position': content.position+1,
@@ -145,8 +146,8 @@ class NoteEditor {
       data['createdAt']=FieldValue.serverTimestamp();
 
       //  save to firebasee
-      DocumentReference docRef=await getContentsCollection(noteId).add(data);
-      await updateLastModified(noteId);
+      DocumentReference docRef=await getContentsCollection(caller,noteId).add(data);
+      await updateLastModified(caller,noteId);
 
       //  return it
       return docRef.id;
@@ -158,7 +159,7 @@ class NoteEditor {
   }
 
   //  CRUD METHOD: UPDATE content 
-  Future<void> updateContentRow({
+  Future<void> updateContentRow(caller,{
     required String noteId,
     required String contentId,
     required String topic,
@@ -167,32 +168,32 @@ class NoteEditor {
     try{
 
       //  get document and update with parameters
-      await getContentsCollection(noteId).doc(contentId).update({
+      await getContentsCollection(caller,noteId).doc(contentId).update({
         'topic': topic,
         'information': information,
       });
 
-      await updateLastModified(noteId);
+      await updateLastModified(caller,noteId);
     }catch(e){
       print('Error updating row: $e');
     }
   }
 
   //  CRUD METHOD: delete row
-  Future<void> deleteContentRow({
+  Future<void> deleteContentRow(caller,{
     required String noteId,
     required String contentId,
   }) async {
     try{
       
-      DocumentSnapshot targetDoc=await getContentsCollection(noteId)
+      DocumentSnapshot targetDoc=await getContentsCollection(caller, noteId)
       .doc(contentId).get();
       Map<String,dynamic>targetData=targetDoc.data()as Map<String,dynamic>? ?? {};
       int deletedPos=targetData['position']??0;
 
-      await getContentsCollection(noteId).doc(contentId).delete();
+      await getContentsCollection(caller, noteId).doc(contentId).delete();
 
-      QuerySnapshot snapshot=await getContentsCollection(noteId).get();
+      QuerySnapshot snapshot=await getContentsCollection(caller,noteId).get();
 
       //  
       for(var doc in snapshot.docs){
@@ -201,13 +202,13 @@ class NoteEditor {
         int currentPos=docData['position']??0;
         
         if (currentPos > deletedPos){
-          await getContentsCollection(noteId).doc(doc.id).update({
+          await getContentsCollection(caller,noteId).doc(doc.id).update({
             'position': currentPos-1,
           });
         }
       }
 
-      await updateLastModified(noteId);
+      await updateLastModified(caller,noteId);
     }catch(e){
       print('Error deleting row: $e');
     }
