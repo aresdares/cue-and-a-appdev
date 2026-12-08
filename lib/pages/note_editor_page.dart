@@ -358,7 +358,8 @@ class _NoteEditorPage extends State<NoteEditorPage> {
               Expanded(
                 child: Container(
                   width: 750,
-                  constraints: const BoxConstraints(minHeight: 560),
+                  //constraints: const BoxConstraints(minHeight: 560),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: AppColors.tops,
                     borderRadius: BorderRadius.circular(5),
@@ -370,525 +371,532 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                       ),
                     ],
                   ),
-                  child: SingleChildScrollView(
-                    child: CustomPaint(
-                    painter: CornellPaper(
-                      spacing: spacing,
-                      divider: leftColWidth,
-                      topOffset: 90.0,
-                      lColor: AppColors.borders.withAlpha(140),
-                      dColor: AppColors.textMain,
-                    ),
-                    child: Expanded(
-                      child:Padding(
-                        padding: EdgeInsets.only(top: spacing, bottom: spacing),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            //  TITLE INPUT
-                            Padding(
-                              padding: EdgeInsets.only(
-                                left: leftColWidth + 20,
-                                right: 20,
-                              ),
-                              child: StreamBuilder<Note>(
-                                stream: NoteEditor().streamNote(this,widget.noteId),
-                                //  builder boilerplate
-                                builder: (context,snapshot){
-                                  if(!snapshot.hasData){
-                                    noteTitle = null;
-                                  }else{
-                                    noteTitle = snapshot.data!.title;
-                                    titleController.value = titleController.value.copyWith(
-                                      text: noteTitle,
-                                      //selection: TextSelection.collapsed(offset: noteTitle!.length),
-                                    );
-                                  }
-                                  return 
-                                  activeRowId == null ? 
-                                    TextField(
-                                      maxLines: null,
-                                      controller: titleController,
-                                      style: TextStyle(
-                                        color: AppColors.textMain,
-                                        fontSize: 30,
-                                        height: 1,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                      decoration: InputDecoration(
-                                        hintText: "Edit Title",
-                                        hintStyle: TextStyle(
-                                          color: AppColors.textMain.withAlpha(100),
-                                          fontSize: 30,
-                                          height: 1,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                        border: InputBorder.none,
-                                        isDense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                      ),
-                                      //  SAVE TITLE
-                                      onTapOutside: (v) async {
-                                        String value = titleController.text;
-                                        if (value.trim().isNotEmpty) {
-                                          //  updateNoteTitle from my note_editor.dart
-                                          await editor.updateNoteTitle(this,
-                                            //  get noteId passed in stateful widget
-                                            widget.noteId,
-                                            //  then update title
-                                            value.trim(),
+                  child: LayoutBuilder(
+                    builder: (context, cons) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: cons.maxHeight),
+                          child: CustomPaint(
+                          painter: CornellPaper(
+                            spacing: spacing,
+                            divider: leftColWidth,
+                            topOffset: 90.0,
+                            lColor: AppColors.borders.withAlpha(140),
+                            dColor: AppColors.textMain,
+                          ),
+                          child: Expanded(
+                            child:Padding(
+                              padding: EdgeInsets.only(top: spacing, bottom: spacing),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  //  TITLE INPUT
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      left: leftColWidth + 20,
+                                      right: 20,
+                                    ),
+                                    child: StreamBuilder<Note>(
+                                      stream: NoteEditor().streamNote(this,widget.noteId),
+                                      //  builder boilerplate
+                                      builder: (context,snapshot){
+                                        if(!snapshot.hasData){
+                                          noteTitle = null;
+                                        }else{
+                                          noteTitle = snapshot.data!.title;
+                                          titleController.value = titleController.value.copyWith(
+                                            text: noteTitle,
+                                            //selection: TextSelection.collapsed(offset: noteTitle!.length),
                                           );
-                                          setState(() {
-                                            noteTitle = value.trim();
-                                          });
                                         }
-                                      },
-                                      onSubmitted: (v) async {
-                                        String value = titleController.text;
-                                        if (value.trim().isNotEmpty) {
-                                          //  updateNoteTitle from my note_editor.dart
-                                          await editor.updateNoteTitle(this,
-                                            //  get noteId passed in stateful widget
-                                            widget.noteId,
-                                            //  then update title
-                                            value.trim(),
-                                          );
-                                          setState(() {
-                                            noteTitle = value.trim();
-                                          });
-                                        }
-                                      },
-                                    )
-                                    : GestureDetector(
-                                      onTap: () => {
-                                        saveActiveRow()
-                                      },
-                                      child: Container(
-                                        child: Text(
-                                          noteTitle ?? "Untitled Note",
-                                          style: TextStyle(
-                                            color: AppColors.textMain,
-                                            fontSize: 30,
-                                            height: 1,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        )
-                                      ),
-                                    );
-                                },
-                              ),                          
-                            ),
-                            SizedBox(height: spacing),
-                            //  LIVE LIST of ALL ROWS (TOPIC + INFO)
-                            StreamBuilder<List<ContentItem>>(
-                              stream: editor.streamContentItems(this, widget.noteId),
-                              builder: (context, snapshot) {
-                                //  check for errors
-                                if (snapshot.hasError) {
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                      left: leftColWidth + 20,
-                                      right: 20,
-                                    ),
-                                    child: Text("Something went wrong: ${snapshot.error}"),
-                                  );
-                                }
-                                if (!snapshot.hasData) {
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                      left: leftColWidth + 20,
-                                      right: 20,
-                                    ),
-                                    child: Text("Loading rows..."),
-                                  );
-                                }
-
-                                //  start with an inital row
-                                List<ContentItem> rows = snapshot.data!;
-                                currrows = rows;
-                                if (rows.isEmpty) {
-                                  if (!hasCreatedInitialRow) {
-                                    hasCreatedInitialRow = true;
-
-                                    //  create initial row + set its id as the active id
-                                    editor.addContentRow(this, noteId: widget.noteId).then((newRowId) {
-                                      hasCreatedInitialRow = false;
-
-                                      //  set this as the currently active row
-                                      setState(() {
-                                        activeRowId = newRowId;
-                                        topicController.clear();
-                                        infoController.clear();
-                                      });
-
-                                      //  same thing as while ago: wait + change focus
-                                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                                        topicFocus.requestFocus();
-                                      });
-                                    });
-                                  }
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                      left: leftColWidth + 20,
-                                      right: 20,
-                                    ),
-                                    child: Text("Creating first row..."),
-                                  );
-                                }
-
-                                //  creates list for rows
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: rows.asMap().entries.map((entry) {
-                                    int index = entry.key;
-                                    //  get current item being drawn
-                                    ContentItem item = entry.value;
-
-                                    //  this is true if this specific row is active
-                                    bool isActive = item.id == activeRowId;
-
-                                    return Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        //FRONTEND: Left Side (TOPIC)
-                                        Container(
-                                          width: leftColWidth,
-                                          constraints: BoxConstraints(
-                                            minHeight: spacing,
-                                          ),
-                                          padding: EdgeInsets.symmetric(horizontal: 16),
-                                          alignment: Alignment.topRight,
-                                          child: isActive
-                                              ? Container(
-                                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                                  decoration: BoxDecoration(
-                                                    color: activeOverlay,
-                                                    borderRadius: BorderRadius.circular(5),
-                                                  ),
-                                                  child: TextField(
-                                                    //  bind to its own controller and focus
-                                                    onTapOutside:(v){
-                                                      saveActiveRow();
-                                                    },
-                                                    controller: topicController,
-                                                    focusNode: topicFocus,
-                                                    textAlign: TextAlign.right,
-                                                    maxLines: null,
-                                                    decoration: InputDecoration(
-                                                      border: InputBorder.none,
-                                                      contentPadding: EdgeInsets.zero,
-                                                      hintText: "Topic",
-                                                      isDense: true,
-                                                    ),
-                                                    style: TextStyle(
-                                                      color: AppColors.textMain,
-                                                      fontSize: 15,
-                                                      height: 2.0,
-                                                      leadingDistribution: TextLeadingDistribution.even,
-                                                      fontWeight: FontWeight.w900,
-                                                    ),
-                                                    //  TO INFORMATION if double space
-                                                    onChanged: (value) async {
-                                                      if (value.endsWith('  ')) {
-                                                        //  erase the spaces
-                                                          String cleanedTopic = value.substring(0, value.length - 2);
-                                                          //  set
-                                                          topicController.text = cleanedTopic;
-                                                          topicController.selection = TextSelection.collapsed(offset: cleanedTopic.length);
-
-                                                        saveTopic(value,item.id);
-                                                        
-                                                        //  jump cursor from Topic -> respective Info
-                                                        infoFocus.requestFocus();
-                                                      }
-                                                      
-                                                    },
-                                                  ),
-                                                )
-                                                //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
-                                              : GestureDetector(
-                                                  onTap: () {
-                                                    selectRowForEdit(item);
-                                                    WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                      topicFocus.requestFocus();
-                                                    });
-                                                  },
-                                                  child: Text(
-                                                    item.topic.isEmpty ? "Untitled Topic" : item.topic,
-                                                    textAlign: TextAlign.right,
-                                                    style: TextStyle(
-                                                      color: item.topic.isEmpty ? AppColors.textMain.withAlpha(50) : AppColors.textMain,
-                                                      fontSize: 15,
-                                                      height: 2.0,
-                                                      leadingDistribution: TextLeadingDistribution.even,
-                                                      fontWeight: FontWeight.w900,
-                                                    ),
-                                                  ),
+                                        return 
+                                        activeRowId == null ? 
+                                          TextField(
+                                            maxLines: null,
+                                            controller: titleController,
+                                            style: TextStyle(
+                                              color: AppColors.textMain,
+                                              fontSize: 30,
+                                              height: 1,
+                                              fontWeight: FontWeight.w900,
+                                            ),
+                                            decoration: InputDecoration(
+                                              hintText: "Edit Title",
+                                              hintStyle: TextStyle(
+                                                color: AppColors.textMain.withAlpha(100),
+                                                fontSize: 30,
+                                                height: 1,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                              border: InputBorder.none,
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                            ),
+                                            //  SAVE TITLE
+                                            onTapOutside: (v) async {
+                                              String value = titleController.text;
+                                              if (value.trim().isNotEmpty) {
+                                                //  updateNoteTitle from my note_editor.dart
+                                                await editor.updateNoteTitle(this,
+                                                  //  get noteId passed in stateful widget
+                                                  widget.noteId,
+                                                  //  then update title
+                                                  value.trim(),
+                                                );
+                                                setState(() {
+                                                  noteTitle = value.trim();
+                                                });
+                                              }
+                                            },
+                                            onSubmitted: (v) async {
+                                              String value = titleController.text;
+                                              if (value.trim().isNotEmpty) {
+                                                //  updateNoteTitle from my note_editor.dart
+                                                await editor.updateNoteTitle(this,
+                                                  //  get noteId passed in stateful widget
+                                                  widget.noteId,
+                                                  //  then update title
+                                                  value.trim(),
+                                                );
+                                                setState(() {
+                                                  noteTitle = value.trim();
+                                                });
+                                              }
+                                            },
+                                          )
+                                          : GestureDetector(
+                                            onTap: () => {
+                                              saveActiveRow()
+                                            },
+                                            child: Container(
+                                              child: Text(
+                                                noteTitle ?? "Untitled Note",
+                                                style: TextStyle(
+                                                  color: AppColors.textMain,
+                                                  fontSize: 30,
+                                                  height: 1,
+                                                  fontWeight: FontWeight.w900,
                                                 ),
-                                        ),
-                                        //FRONTEND: Right Side (INFO)
-                                        Expanded(
-                                          child: Container(
-                                            constraints: BoxConstraints(minHeight: spacing),
-                                            color: isActive ? activeOverlay : Colors.transparent,
-                                            padding: EdgeInsets.symmetric(horizontal: 20),
-                                            child: isActive
-                                                  //  IF being used, then show TextFields
-                                                ? Row(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment.start,
-                                                    children: [
-                                                      Expanded(
+                                              )
+                                            ),
+                                          );
+                                      },
+                                    ),                          
+                                  ),
+                                  SizedBox(height: spacing),
+                                  //  LIVE LIST of ALL ROWS (TOPIC + INFO)
+                                  StreamBuilder<List<ContentItem>>(
+                                    stream: editor.streamContentItems(this, widget.noteId),
+                                    builder: (context, snapshot) {
+                                      //  check for errors
+                                      if (snapshot.hasError) {
+                                        return Padding(
+                                          padding: EdgeInsets.only(
+                                            left: leftColWidth + 20,
+                                            right: 20,
+                                          ),
+                                          child: Text("Something went wrong: ${snapshot.error}"),
+                                        );
+                                      }
+                                      if (!snapshot.hasData) {
+                                        return Padding(
+                                          padding: EdgeInsets.only(
+                                            left: leftColWidth + 20,
+                                            right: 20,
+                                          ),
+                                          child: Text("Loading rows..."),
+                                        );
+                                      }
+
+                                      //  start with an inital row
+                                      List<ContentItem> rows = snapshot.data!;
+                                      currrows = rows;
+                                      if (rows.isEmpty) {
+                                        if (!hasCreatedInitialRow) {
+                                          hasCreatedInitialRow = true;
+
+                                          //  create initial row + set its id as the active id
+                                          editor.addContentRow(this, noteId: widget.noteId).then((newRowId) {
+                                            hasCreatedInitialRow = false;
+
+                                            //  set this as the currently active row
+                                            setState(() {
+                                              activeRowId = newRowId;
+                                              topicController.clear();
+                                              infoController.clear();
+                                            });
+
+                                            //  same thing as while ago: wait + change focus
+                                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                                              topicFocus.requestFocus();
+                                            });
+                                          });
+                                        }
+                                        return Padding(
+                                          padding: EdgeInsets.only(
+                                            left: leftColWidth + 20,
+                                            right: 20,
+                                          ),
+                                          child: Text("Creating first row..."),
+                                        );
+                                      }
+
+                                      //  creates list for rows
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: rows.asMap().entries.map((entry) {
+                                          int index = entry.key;
+                                          //  get current item being drawn
+                                          ContentItem item = entry.value;
+
+                                          //  this is true if this specific row is active
+                                          bool isActive = item.id == activeRowId;
+
+                                          return Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              //FRONTEND: Left Side (TOPIC)
+                                              Container(
+                                                width: leftColWidth,
+                                                constraints: BoxConstraints(
+                                                  minHeight: spacing,
+                                                ),
+                                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                                alignment: Alignment.topRight,
+                                                child: isActive
+                                                    ? Container(
+                                                        padding: EdgeInsets.symmetric(horizontal: 10),
+                                                        decoration: BoxDecoration(
+                                                          color: activeOverlay,
+                                                          borderRadius: BorderRadius.circular(5),
+                                                        ),
                                                         child: TextField(
                                                           //  bind to its own controller and focus
                                                           onTapOutside:(v){
                                                             saveActiveRow();
                                                           },
-                                                          controller: infoController,
-                                                          focusNode: infoFocus,
+                                                          controller: topicController,
+                                                          focusNode: topicFocus,
+                                                          textAlign: TextAlign.right,
                                                           maxLines: null,
                                                           decoration: InputDecoration(
-                                                            hintText: "Information",
-                                                            isDense: true,
                                                             border: InputBorder.none,
                                                             contentPadding: EdgeInsets.zero,
+                                                            hintText: "Topic",
+                                                            isDense: true,
                                                           ),
                                                           style: TextStyle(
                                                             color: AppColors.textMain,
                                                             fontSize: 15,
                                                             height: 2.0,
                                                             leadingDistribution: TextLeadingDistribution.even,
+                                                            fontWeight: FontWeight.w900,
                                                           ),
-
-                                                          //  NEXT TOPIC if double space
+                                                          //  TO INFORMATION if double space
                                                           onChanged: (value) async {
                                                             if (value.endsWith('  ')) {
                                                               //  erase the spaces
-                                                              String cleanedInfo = value.substring(0, value.length - 2);
-                                                              //  set
-                                                              infoController.text = cleanedInfo;
-                                                              infoController.selection = TextSelection.collapsed(offset: cleanedInfo.length);
+                                                                String cleanedTopic = value.substring(0, value.length - 2);
+                                                                //  set
+                                                                topicController.text = cleanedTopic;
+                                                                topicController.selection = TextSelection.collapsed(offset: cleanedTopic.length);
 
-                                                              saveInfo(value, item);
-                                                              //  since we on diff row now,
-                                                              //  set active row id to: not this one
-                                                              activeRowId = null;
-
-                                                              //  two options:
-                                                              //  (1) if another row exists below, jump to its TOPIC
-                                                              //  (2) if not, make a new one right below like QUIZLET and THEN
-                                                              //  jump to its TOPIC
-                                                              if (index + 1 < rows.length) {
-                                                                await selectRowForEdit(rows[index + 1]);
-                                                                WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                                  topicFocus.requestFocus();
-                                                                });
-                                                              } else {
-                                                                //  prepare id of new row
-                                                                String newId = await editor.addContentRow(
-                                                                  this, noteId: widget.noteId,
-                                                                );
-
-                                                                setState(() {
-                                                                  activeRowId = newId;
-                                                                  topicController.clear();
-                                                                  infoController.clear();
-                                                                });
-
-                                                                //  focus
-                                                                WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                                  topicFocus.requestFocus();
-                                                                });
-                                                              }
+                                                              saveTopic(value,item.id);
+                                                              
+                                                              //  jump cursor from Topic -> respective Info
+                                                              infoFocus.requestFocus();
                                                             }
-                                                            if (value.endsWith('\n\n')) {
-                                                              //  erase the spaces
-                                                              String cleanedInfo = value.substring(0, value.length - 2);
-                                                              //  set
-                                                              infoController.text = cleanedInfo;
-                                                              infoController.selection = TextSelection.collapsed(offset: cleanedInfo.length);
-
-                                                              //  SAVE PROGRESS to firestore
-                                                              await editor.updateContentRow(
-                                                                this,
-                                                                noteId: widget.noteId,
-                                                                contentId: item.id,
-                                                                topic: topicController.text,
-                                                                information: cleanedInfo,
-                                                              );
-
-                                                              //  since we on diff row now,
-                                                              //  set active row id to: not this one
-                                                              activeRowId = null;
-
-                                                              //  two options:
-                                                              //  (2) if not, make a new one right below like QUIZLET and THEN
-                                                              //  jump to its TOPIC
-                                                              {
-                                                                //  prepare id of new row
-                                                                String newId = await editor.addContentRow(
-                                                                  this,
-                                                                  noteId: widget.noteId,
-                                                                  topic: item.topic,
-                                                                  position: item.position+1
-                                                                );
-
-                                                                setState(() {
-                                                                  activeRowId = newId;
-                                                                  infoController.clear();
-                                                                });
-
-                                                                //  focus
-                                                                WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                                  infoFocus.requestFocus();
-                                                                });
-                                                              }
-                                                            }
+                                                            
                                                           },
                                                         ),
-                                                      ),
-
-                                                      //  FRONTEND: Row Buttons
-                                                      SizedBox(
-                                                        height: spacing,
-                                                        child: Row(
-                                                          mainAxisSize: MainAxisSize.min,
-                                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                                          children: [
-                                                            //  BUTTON FOR INSERTING ABOVE THE NOTE
-                                                            Tooltip(
-                                                              message: "Insert Above",
-                                                              child: InkWell(
-                                                                borderRadius: BorderRadius.circular(4),
-                                                                onTap: () async {
-                                                                  if (activeRowId != null) {await saveActiveRow();}
-
-                                                                  //  create id of new roww
-                                                                  //  (same as this one being pressed cz it's above)
-                                                                  //  and everything below it gets updated by +1
-                                                                  String newId = await editor.addContentRow(
-                                                                        this,
-                                                                        noteId: widget.noteId,
-                                                                        topic: '',
-                                                                        information: '',
-                                                                        position: item.position,
-                                                                      );
-
-                                                                  setState(() {
-                                                                    activeRowId = newId;
-                                                                    topicController.clear();
-                                                                    infoController.clear();
-                                                                  });
-
-                                                                  //  yeah same thing: change focus after waiting a bit
-                                                                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                                    topicFocus.requestFocus();
-                                                                  });
-                                                                },
-                                                                child: Padding(
-                                                                  padding: EdgeInsets.all(4),
-                                                                  child: Icon(
-                                                                    Icons.add_circle_outline, size: 20, color: AppColors.forwardBlue,
-                                                                  )
-                                                                )
-                                                              )
-                                                            ),
-                                                            
-                                                            //  BUTTON FOR EDITING
-                                                            //  if this row is active, save it.
-                                                            //  otherwise, open for editing and showw 'Edit'
-                                                            Tooltip(
-                                                              message: isActive ? "Save" : "Edit",
-                                                              child: InkWell(
-                                                                borderRadius: BorderRadius.circular(4),
-                                                                onTap: () async {
-                                                                  if (isActive) {
-                                                                    await saveActiveRow();
-                                                                  } else {
-                                                                    await selectRowForEdit(item);
-                                                                    WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                                      topicFocus.requestFocus();
-                                                                    });
-                                                                  }
-                                                                },
-                                                                child: Padding(
-                                                                  padding: EdgeInsets.all(4),
-                                                                  child: Icon(
-                                                                    Icons.check_rounded, size: 20, color: AppColors.flashcards,
-                                                                  )
-                                                                )
-                                                              )
-                                                            ),
-
-                                                            //  BUTTON FOR DELETING
-                                                            Tooltip(
-                                                              message: "Delete",
-                                                              child: InkWell(
-                                                                borderRadius: BorderRadius.circular(4),
-                                                                onTap: () async {
-                                                                  //  if deleting active row then clear activeid first
-                                                                  //  then gaur
-                                                                  if (activeRowId == item.id) {
-                                                                    setState(() {
-                                                                      activeRowId = null;
-                                                                      topicController.clear();
-                                                                      infoController.clear();
-                                                                    });
-                                                                  }
-                                                                  //  then gaur (1)
-                                                                  await editor.deleteContentRow(
-                                                                    this,
-                                                                    noteId: widget.noteId,
-                                                                    contentId: item.id,
-                                                                  );
-                                                                },
-                                                                child: Padding(
-                                                                  padding: EdgeInsets.all(4),
-                                                                  child: Icon(
-                                                                    Icons.delete_outline_rounded, size: 20, color:AppColors.backwardRed,
-                                                                  )
-                                                                )
-                                                              )
-                                                            ),
-                                                          ],
+                                                      )
+                                                      //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
+                                                    : GestureDetector(
+                                                        onTap: () {
+                                                          selectRowForEdit(item);
+                                                          WidgetsBinding.instance.addPostFrameCallback((duration) {
+                                                            topicFocus.requestFocus();
+                                                          });
+                                                        },
+                                                        child: Text(
+                                                          item.topic.isEmpty ? "Untitled Topic" : item.topic,
+                                                          textAlign: TextAlign.right,
+                                                          style: TextStyle(
+                                                            color: item.topic.isEmpty ? AppColors.textMain.withAlpha(50) : AppColors.textMain,
+                                                            fontSize: 15,
+                                                            height: 2.0,
+                                                            leadingDistribution: TextLeadingDistribution.even,
+                                                            fontWeight: FontWeight.w900,
+                                                          ),
                                                         ),
                                                       ),
-                                                    ],
-                                                  )
-                                                :
-                                                  //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      selectRowForEdit(item);
-                                                      WidgetsBinding.instance.addPostFrameCallback((duration) {
-                                                        topicFocus.requestFocus();
-                                                      });
-                                                    },
-                                                    child: Text(
-                                                      item.information.isEmpty ? "Click to add information..." : item.information,
-                                                      textAlign: TextAlign.left,
-                                                      style: TextStyle(
-                                                        color: item.information.isEmpty ? AppColors.textMain.withAlpha(50) : AppColors.textMain,
-                                                        fontSize: 15,
-                                                        height: 2.0,
-                                                        leadingDistribution: TextLeadingDistribution.even,
-                                                      ),
-                                                    ),
+                                              ),
+                                              //FRONTEND: Right Side (INFO)
+                                              Expanded(
+                                                child: Container(
+                                                  constraints: BoxConstraints(minHeight: spacing),
+                                                  color: isActive ? activeOverlay : Colors.transparent,
+                                                  padding: EdgeInsets.symmetric(horizontal: 20),
+                                                  child: isActive
+                                                        //  IF being used, then show TextFields
+                                                      ? Row(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment.start,
+                                                          children: [
+                                                            Expanded(
+                                                              child: TextField(
+                                                                //  bind to its own controller and focus
+                                                                onTapOutside:(v){
+                                                                  saveActiveRow();
+                                                                },
+                                                                controller: infoController,
+                                                                focusNode: infoFocus,
+                                                                maxLines: null,
+                                                                decoration: InputDecoration(
+                                                                  hintText: "Information",
+                                                                  isDense: true,
+                                                                  border: InputBorder.none,
+                                                                  contentPadding: EdgeInsets.zero,
+                                                                ),
+                                                                style: TextStyle(
+                                                                  color: AppColors.textMain,
+                                                                  fontSize: 15,
+                                                                  height: 2.0,
+                                                                  leadingDistribution: TextLeadingDistribution.even,
+                                                                ),
+
+                                                                //  NEXT TOPIC if double space
+                                                                onChanged: (value) async {
+                                                                  if (value.endsWith('  ')) {
+                                                                    //  erase the spaces
+                                                                    String cleanedInfo = value.substring(0, value.length - 2);
+                                                                    //  set
+                                                                    infoController.text = cleanedInfo;
+                                                                    infoController.selection = TextSelection.collapsed(offset: cleanedInfo.length);
+
+                                                                    saveInfo(value, item);
+                                                                    //  since we on diff row now,
+                                                                    //  set active row id to: not this one
+                                                                    activeRowId = null;
+
+                                                                    //  two options:
+                                                                    //  (1) if another row exists below, jump to its TOPIC
+                                                                    //  (2) if not, make a new one right below like QUIZLET and THEN
+                                                                    //  jump to its TOPIC
+                                                                    if (index + 1 < rows.length) {
+                                                                      await selectRowForEdit(rows[index + 1]);
+                                                                      WidgetsBinding.instance.addPostFrameCallback((duration) {
+                                                                        topicFocus.requestFocus();
+                                                                      });
+                                                                    } else {
+                                                                      //  prepare id of new row
+                                                                      String newId = await editor.addContentRow(
+                                                                        this, noteId: widget.noteId,
+                                                                      );
+
+                                                                      setState(() {
+                                                                        activeRowId = newId;
+                                                                        topicController.clear();
+                                                                        infoController.clear();
+                                                                      });
+
+                                                                      //  focus
+                                                                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                                        topicFocus.requestFocus();
+                                                                      });
+                                                                    }
+                                                                  }
+                                                                  if (value.endsWith('\n\n')) {
+                                                                    //  erase the spaces
+                                                                    String cleanedInfo = value.substring(0, value.length - 2);
+                                                                    //  set
+                                                                    infoController.text = cleanedInfo;
+                                                                    infoController.selection = TextSelection.collapsed(offset: cleanedInfo.length);
+
+                                                                    //  SAVE PROGRESS to firestore
+                                                                    await editor.updateContentRow(
+                                                                      this,
+                                                                      noteId: widget.noteId,
+                                                                      contentId: item.id,
+                                                                      topic: topicController.text,
+                                                                      information: cleanedInfo,
+                                                                    );
+
+                                                                    //  since we on diff row now,
+                                                                    //  set active row id to: not this one
+                                                                    activeRowId = null;
+
+                                                                    //  two options:
+                                                                    //  (2) if not, make a new one right below like QUIZLET and THEN
+                                                                    //  jump to its TOPIC
+                                                                    {
+                                                                      //  prepare id of new row
+                                                                      String newId = await editor.addContentRow(
+                                                                        this,
+                                                                        noteId: widget.noteId,
+                                                                        topic: item.topic,
+                                                                        position: item.position+1
+                                                                      );
+
+                                                                      setState(() {
+                                                                        activeRowId = newId;
+                                                                        infoController.clear();
+                                                                      });
+
+                                                                      //  focus
+                                                                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                                        infoFocus.requestFocus();
+                                                                      });
+                                                                    }
+                                                                  }
+                                                                },
+                                                              ),
+                                                            ),
+
+                                                            //  FRONTEND: Row Buttons
+                                                            SizedBox(
+                                                              height: spacing,
+                                                              child: Row(
+                                                                mainAxisSize: MainAxisSize.min,
+                                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                                children: [
+                                                                  //  BUTTON FOR INSERTING ABOVE THE NOTE
+                                                                  Tooltip(
+                                                                    message: "Insert Above",
+                                                                    child: InkWell(
+                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      onTap: () async {
+                                                                        if (activeRowId != null) {await saveActiveRow();}
+
+                                                                        //  create id of new roww
+                                                                        //  (same as this one being pressed cz it's above)
+                                                                        //  and everything below it gets updated by +1
+                                                                        String newId = await editor.addContentRow(
+                                                                              this,
+                                                                              noteId: widget.noteId,
+                                                                              topic: '',
+                                                                              information: '',
+                                                                              position: item.position,
+                                                                            );
+
+                                                                        setState(() {
+                                                                          activeRowId = newId;
+                                                                          topicController.clear();
+                                                                          infoController.clear();
+                                                                        });
+
+                                                                        //  yeah same thing: change focus after waiting a bit
+                                                                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                                          topicFocus.requestFocus();
+                                                                        });
+                                                                      },
+                                                                      child: Padding(
+                                                                        padding: EdgeInsets.all(4),
+                                                                        child: Icon(
+                                                                          Icons.add_circle_outline, size: 20, color: AppColors.forwardBlue,
+                                                                        )
+                                                                      )
+                                                                    )
+                                                                  ),
+                                                                  
+                                                                  //  BUTTON FOR EDITING
+                                                                  //  if this row is active, save it.
+                                                                  //  otherwise, open for editing and showw 'Edit'
+                                                                  Tooltip(
+                                                                    message: isActive ? "Save" : "Edit",
+                                                                    child: InkWell(
+                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      onTap: () async {
+                                                                        if (isActive) {
+                                                                          await saveActiveRow();
+                                                                        } else {
+                                                                          await selectRowForEdit(item);
+                                                                          WidgetsBinding.instance.addPostFrameCallback((duration) {
+                                                                            topicFocus.requestFocus();
+                                                                          });
+                                                                        }
+                                                                      },
+                                                                      child: Padding(
+                                                                        padding: EdgeInsets.all(4),
+                                                                        child: Icon(
+                                                                          Icons.check_rounded, size: 20, color: AppColors.flashcards,
+                                                                        )
+                                                                      )
+                                                                    )
+                                                                  ),
+
+                                                                  //  BUTTON FOR DELETING
+                                                                  Tooltip(
+                                                                    message: "Delete",
+                                                                    child: InkWell(
+                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      onTap: () async {
+                                                                        //  if deleting active row then clear activeid first
+                                                                        //  then gaur
+                                                                        if (activeRowId == item.id) {
+                                                                          setState(() {
+                                                                            activeRowId = null;
+                                                                            topicController.clear();
+                                                                            infoController.clear();
+                                                                          });
+                                                                        }
+                                                                        //  then gaur (1)
+                                                                        await editor.deleteContentRow(
+                                                                          this,
+                                                                          noteId: widget.noteId,
+                                                                          contentId: item.id,
+                                                                        );
+                                                                      },
+                                                                      child: Padding(
+                                                                        padding: EdgeInsets.all(4),
+                                                                        child: Icon(
+                                                                          Icons.delete_outline_rounded, size: 20, color:AppColors.backwardRed,
+                                                                        )
+                                                                      )
+                                                                    )
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        )
+                                                      :
+                                                        //  OTHERWISE*, show text that can detect gestures (spelling corrected by FRONTEND)
+                                                        GestureDetector(
+                                                          onTap: () {
+                                                            selectRowForEdit(item);
+                                                            WidgetsBinding.instance.addPostFrameCallback((duration) {
+                                                              topicFocus.requestFocus();
+                                                            });
+                                                          },
+                                                          child: Text(
+                                                            item.information.isEmpty ? "Click to add information..." : item.information,
+                                                            textAlign: TextAlign.left,
+                                                            style: TextStyle(
+                                                              color: item.information.isEmpty ? AppColors.textMain.withAlpha(50) : AppColors.textMain,
+                                                              fontSize: 15,
+                                                              height: 2.0,
+                                                              leadingDistribution: TextLeadingDistribution.even,
+                                                            ),
+                                                          ),
+                                                        ),
                                                   ),
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    }).toList(),
-                                  );
-                                },
+                                                ),
+                                              ],
+                                            );
+                                          }).toList(),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
+                        )
+                      );
+                    }
+                  )
                 ),
               )
             ]
