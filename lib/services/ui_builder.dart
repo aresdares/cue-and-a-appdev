@@ -105,7 +105,7 @@ class UiBuilder {
       ),
       actions: [
         if (enableSearch)...[
-          searchBar(inSearch ?? TextEditingController(), onSearch, forSort,sortIndex??0, hintText: accessNote ? "Find in $title..." : ''),
+          searchBar(caller.context,inSearch ?? TextEditingController(), onSearch, forSort,sortIndex??0, hintText: accessNote ? "Find in $title..." : ''),
           SizedBox(width: 15)
         ],
         SizedBox(width: 20),
@@ -674,6 +674,7 @@ static void confirmUser(BuildContext context, bool changePassword){
   }
 
   static Widget searchBar(
+    BuildContext context,
     TextEditingController inSearch,
     void Function()? onSearch,
     void Function()? forSort,
@@ -688,8 +689,8 @@ static void confirmUser(BuildContext context, bool changePassword){
           elevation: 2,
           borderRadius: BorderRadius.circular(10),
           child: Container(
-            height: 50,
-            width: 300,
+            height: (MediaQuery.sizeOf(context).width < 600)?40:50,
+            width: (MediaQuery.sizeOf(context).width < 600)?140.0:(MediaQuery.sizeOf(context).width < 800)?200:300.0,
             padding: EdgeInsets.only(left: 14, right: 6),
             decoration: BoxDecoration(
               color: AppColors.tops,
