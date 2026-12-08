@@ -107,10 +107,22 @@ class _DummyLoginState extends State<DummyLogin> {
                   ? 'Need an account? Sign Up'
                   : 'Already have an account? Login'),
             ),
+            TextButton(
+              onPressed: () {
+                SnackBar snackBar;
+                if (_emailController.text.trim().isEmpty){
+                  snackBar=SnackBar(content: Text("Please input a valid email"));
+                }
+                else{
+                  auth.resetPassword(_emailController.text.trim());
+                  snackBar=SnackBar(content: Text("Password reset link sent to ${_emailController.text.trim()}"));
+                }
+                ScaffoldMessenger.of(context).showSnackBar(snackBar);
+              },
+              child: Text('Forgot Password?'),
+            ),
         ],
       )
     );
   }
 }
-
-
