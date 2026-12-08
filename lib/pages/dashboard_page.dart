@@ -338,20 +338,42 @@ class _DashboardState extends State<Dashboard> {
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 40, vertical: 30),//Expirement with padding to make them fit
-          child:Wrap(
-            direction: Axis.horizontal,
-            spacing: 22,//Experiment with to fit
-            runSpacing: 30,//Experiment with to fit
-            alignment: WrapAlignment.start,
+          child:Column(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              makerWidget(widget.userSettings),
-              for (Notebook item in notebookList)
-              IntrinsicWidth(
-                child: NotebookWidget(notebook: item,userSettings: widget.userSettings,)
-              ),
-              for (Note item in noteList) 
-              IntrinsicWidth(
-                child: noteWidget(item,context,widget.userSettings)
+              if(keepSearched)
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text("From Search Results:"),
+                    ElevatedButton(
+                      onPressed: (){
+                        setState(() {
+                          keepSearched=false;
+                          refreshDashboard();
+                        });
+                      }, 
+                      child: Text("Remove Search Results")
+                    )
+                  ],
+                ),
+              Wrap(
+                direction: Axis.horizontal,
+                spacing: 22,//Experiment with to fit
+                runSpacing: 30,//Experiment with to fit
+                alignment: WrapAlignment.start,
+                children: [
+                  makerWidget(widget.userSettings),
+                  for (Notebook item in notebookList)
+                  IntrinsicWidth(
+                    child: NotebookWidget(notebook: item,userSettings: widget.userSettings,)
+                  ),
+                  for (Note item in noteList) 
+                  IntrinsicWidth(
+                    child: noteWidget(item,context,widget.userSettings)
+                  )
+                ],
               )
             ],
           )
