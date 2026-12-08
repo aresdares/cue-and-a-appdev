@@ -329,6 +329,7 @@ class _DashboardState extends State<Dashboard> {
       appBar: UiBuilder.appBarBuilder(
         this,
         "Dashboard",
+        disableMenu: true,
         disableBack: true, 
         enableSearch: true, inSearch: search,
         onSearch: searchFor,
