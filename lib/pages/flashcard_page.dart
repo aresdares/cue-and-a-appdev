@@ -109,7 +109,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   Widget flashCards(){
     return Scaffold(
         backgroundColor: AppColors.bg,
-        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true),
+        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true,hideStudyAccess: true),
         drawer: UiBuilder.drawerBuilder(this),
         body: Padding(
           padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
@@ -147,7 +147,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   Widget blanksQuiz(){
     return Scaffold(
         backgroundColor: AppColors.bg,
-        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true),
+        appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true,hideStudyAccess: true),
         drawer: UiBuilder.drawerBuilder(this),
         body: Padding(
           padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
