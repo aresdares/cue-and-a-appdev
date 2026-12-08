@@ -21,23 +21,33 @@ class Flashcard{
     }
     
     print("querying"+caller.widget.userSettings.uid+" "+caller.widget.noteId);
-    final querySnapshot = await FirebaseFirestore.instance.collection('users').doc(caller.widget.userSettings.uid).collection('notes').doc(caller.widget.noteId).collection("contents").get().timeout(const Duration(seconds: 30));
+    final querySnapshot = await FirebaseFirestore.instance.collection('users').doc(caller.widget.userSettings.uid).collection('notes').doc(caller.widget.noteId).collection("contents").get();
     print("query end");
 
     if(querySnapshot.size > 0){
       print("qssize");
       for(var doc in querySnapshot.docs) {
-        if(!(ContentItem.fromMap(doc.data(), doc.id).topic == "" || ContentItem.fromMap(doc.data(), doc.id).topic == "")){
+        if(!(ContentItem.fromMap(doc.data(), doc.id).topic == "" || ContentItem.fromMap(doc.data(), doc.id).information == "")){
           caller.noteContent!.add(ContentItem.fromMap(doc.data(), doc.id));
         }
       }
     }
+    if(caller.noteContent.length > 0){
+      caller.noteContent.sort((ContentItem a, ContentItem b) => a.position.compareTo(b.position));
+      
+      
+      for(var i=0;i<caller.noteContent.length;i++){
+        if(!RegExp(r'[a-zA-Z0-9]').hasMatch(caller.noteContent[i].information)){
+          caller.noteContent.removeAt(i);
+        }
+      }
 
-    caller.noteContent.sort((ContentItem a, ContentItem b) => a.position.compareTo(b.position));
-    
     getCards(caller);
+    }
+    caller.setState((){
     caller.isLoading = false;
     print("getcontent_end");
+    });
   }
 
   static List<ContentItem> filterContent(List<ContentItem> content,{int? score}){
@@ -114,7 +124,7 @@ class Flashcard{
   static void checkBlank(caller) {
     final ans = caller.blankController.text.trim().toLowerCase();
     caller.blankController.text = "";
-    if (ans == caller.blankedInfo[1]) {
+    if (ans == caller.blankedInfo[1].toLowerCase()) {
       nextContent(caller,1);
     } else {
       nextContent(caller,-1);
@@ -124,19 +134,27 @@ class Flashcard{
 
 
   static Widget blankInfo(caller,String topic,String text){
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: caller.blankedInfo[0]),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-            child: blank(caller.blankController, width: 90),
-          ),
-          TextSpan(text: caller.blankedInfo[2])
-        ],
-      ),
-    );
+    // skip card if non-blank text has no alphanumeric symbols.
+    if(!RegExp(r'[a-zA-Z0-9]').hasMatch(caller.blankedInfo[0])&&!RegExp(r'[a-zA-Z0-9]').hasMatch(caller.blankedInfo[2])){
+      caller.setState((){
+        nextContent(caller, 0);
+      });
+      return Text("E");
+    }else{
+      return Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: "\""+caller.blankedInfo[0]+"\""),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: blank(caller.blankController, width: 90),
+            ),
+            TextSpan(text: "\""+caller.blankedInfo[2]+"\"")
+          ],
+        ),
+      );
+    }
   }
 
 
@@ -147,7 +165,7 @@ class Flashcard{
     final matches = wordRegex.allMatches(text);
     List<RegExpMatch> words = [];
 
-    List<String> filler = ['maybe','could','are','just','defined','by','where','do','means',':',')','(','\n','is','for','and','nor','but','or','yet','so','the','a','an','no','i','you','she','he','it','we','they','me','you','him','her','it','us','them','mine','yours','his','hers','its','ours','theirs','my','your','his','her','its','our','their','myself','yourself','himself','herself','itself','oneself','ourselves','yourselves','themselves','this','that','these','those','such','neither','who','whom','whose','which','that','whoever','whomever','whichever','whatever','who','whom','whose','what','which','whatever','another','anybody','anyone','anything','each','either','everybody','everyone','everything','much','neither','nobody','somebody','someone','somethings','in','on','at','by','for','with','about','against','between','into','through','during','before','after','above','below','about','across','during','except','since','against','for','than','along','from','through','among','in','to','around','toward','as','into','at','like','of','until','onto','via','with','by'];
+    List<String> filler = ['refers','maybe','could','are','just','defined','by','where','do','means',':',')','(','\n','is','for','and','nor','but','or','yet','so','the','a','an','no','i','you','she','he','it','we','they','me','you','him','her','it','us','them','mine','yours','his','hers','its','ours','theirs','my','your','his','her','its','our','their','myself','yourself','himself','herself','itself','oneself','ourselves','yourselves','themselves','this','that','these','those','such','neither','who','whom','whose','which','that','whoever','whomever','whichever','whatever','who','whom','whose','what','which','whatever','another','anybody','anyone','anything','each','either','everybody','everyone','everything','much','neither','nobody','somebody','someone','somethings','in','on','at','by','for','with','about','against','between','into','through','during','before','after','above','below','about','across','during','except','since','against','for','than','along','from','through','among','in','to','around','toward','as','into','at','like','of','until','onto','via','with','by'];
 
     for(final match in matches){
       if(!caller.widget.userSettings.filterWords || !filler.contains(match.group(0)!.toLowerCase())){
@@ -160,17 +178,24 @@ class Flashcard{
 
     int ans = caller.widget.random.nextInt(words.length);
     
-    String front = "$topic\n${text.substring(0,words[ans].start)}";
+    String front = text.substring(0,words[ans].start);
     String answer = words[ans].group(0)!;
     String back = text.substring(words[ans].end);
 
     List<String> parsed = [front,answer,back];
+    
+    print("parsed |"+front+"|"+answer+"|"+back+"|");
+    if(caller.widget.flashcard == false && !RegExp(r'[a-zA-Z0-9]').hasMatch(front) && !RegExp(r'[a-zA-Z0-9]').hasMatch(back)){
+      nextContent(caller, 1);
+    }
+
     return parsed;
   }
 
 
 
   static Future<void> getCards(caller) async {
+    
     print("getcards");
     // Gets all content with the lowest score in the note
     if(caller.cardContent.isEmpty){
@@ -184,6 +209,13 @@ class Flashcard{
         caller.cardContent.shuffle();
       }
     }
+    if(caller.widget.flashcard == false){
+      if(!caller.cardContent[0].information.contains(' ') && !caller.cardContent[0].information.contains('\n')){
+        nextContent(caller, 1);
+        return;
+      }
+    }
+
     caller.cardText = caller.cardContent[0].information;
     caller.showtopic = false;
 

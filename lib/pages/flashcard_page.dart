@@ -64,6 +64,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   Widget build(BuildContext context) {
     // FRONTEND WHEN LOADING OR NOTE IS EMPTY
     if(isLoading || noteContent.isEmpty){
+      print("Error");
       if(cardContent.isEmpty){msg = "This note is empty.";}
       return Scaffold(
         appBar: UiBuilder.appBarBuilder(this,titleText,accessNote: true),
