@@ -487,7 +487,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                         color: AppColors.textMain,
                       ),
                       constraints: BoxConstraints(),
-                      padding: EdgeInsets.all((MediaQuery.sizeOf(context).width < 600)?3:6),
+                      padding: EdgeInsets.all(6),
                       onPressed: () {
                         if (topicFocus.hasFocus)
                           toggleBold(topicController);
@@ -503,7 +503,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                         color: AppColors.textMain,
                       ),
                       constraints: BoxConstraints(),
-                      padding: EdgeInsets.all((MediaQuery.sizeOf(context).width < 600)?3:6),
+                      padding: EdgeInsets.all(6),
                       onPressed: () {
                         if (topicFocus.hasFocus)
                           toggleItalics(topicController);
@@ -519,7 +519,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                         color: AppColors.textMain,
                       ),
                       constraints: BoxConstraints(),
-                      padding: EdgeInsets.all( (MediaQuery.sizeOf(context).width < 600)?3:6),
+                      padding: EdgeInsets.all(6),
                       onPressed: () {
                         if (topicFocus.hasFocus)
                           toggleList(topicController);
@@ -530,7 +530,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                     Container(
                       height: 20,
                       width: 1,
-                      margin: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width < 600)?6:10),
+                      margin: EdgeInsets.symmetric(horizontal: 10),
                       color: AppColors.borders,
                     ),
                     TextButton.icon(
@@ -549,7 +549,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                       ),
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.symmetric(
-                          horizontal: (MediaQuery.sizeOf(context).width < 600)?6:14,
+                          horizontal: 14,
                           vertical: 7,
                         ),
                         minimumSize: Size.zero,
@@ -592,7 +592,7 @@ class _NoteEditorPage extends State<NoteEditorPage> {
                         ),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.symmetric(
-                            horizontal: (MediaQuery.sizeOf(context).width < 600)?4:10,
+                            horizontal: 10,
                             vertical: 6,
                           ),
                           minimumSize: Size.zero,
