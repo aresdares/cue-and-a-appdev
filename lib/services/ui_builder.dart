@@ -15,6 +15,7 @@ class UiBuilder {
 
   //updated by FRONTEND
   static AppBar appBarBuilder(caller, String title, {bool accessNote = false, bool hideStudyAccess = false, bool disableMenu = false, bool disableBack = false, bool enableSearch = false, TextEditingController? inSearch, void Function()? onSearch,void Function()? forSort, String? sortBy, int? sortIndex}){
+    final bool isCentered = caller.widget is FlashcardPage;
     List<Widget> titleWidgets = [Text(
       title, 
       maxLines: 1,
@@ -71,10 +72,10 @@ class UiBuilder {
       toolbarHeight: 85,
       title: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: isCentered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: titleWidgets
       ),
-      centerTitle: false,
+      centerTitle: isCentered,
       leadingWidth: computedLead,
       leading: Row(
         spacing: 20,
