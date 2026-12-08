@@ -94,8 +94,8 @@ class Note {
 class ContentItem{
     final String id; 
     final String noteId;
-    final String topic; // LEFT column (cue/topic)
-    final String information; // RIGHT column (info/definition)
+    String topic; // LEFT column (cue/topic)
+    String information; // RIGHT column (info/definition)
     int score; // mastery score for Flashcard / Recall mode
     int position; //  row order
 

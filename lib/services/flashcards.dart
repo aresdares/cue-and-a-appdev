@@ -21,7 +21,11 @@ class Flashcard{
       print("qssize");
       for(var doc in querySnapshot.docs) {
         if(!(ContentItem.fromMap(doc.data(), doc.id).topic == "" || ContentItem.fromMap(doc.data(), doc.id).information == "")){
-          caller.noteContent!.add(ContentItem.fromMap(doc.data(), doc.id));
+          ContentItem content = ContentItem.fromMap(doc.data(), doc.id);
+          content.topic = content.topic.replaceAll('*', '');
+          content.information = content.information.replaceAll('*', '');
+          caller.noteContent!.add(content);
+          
         }
       }
     }
