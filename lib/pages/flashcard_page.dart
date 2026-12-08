@@ -130,9 +130,9 @@ class _FlashcardPageState extends State<FlashcardPage> {
               SizedBox(height: 15),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
+                spacing: (MediaQuery.sizeOf(context).width < 600)?20:50,
                 children: [
                   wrongFlashCardButton(),
-                  SizedBox(width: 50),
                   correctFlashCardButton(),
                 ],
               ),
@@ -155,9 +155,9 @@ class _FlashcardPageState extends State<FlashcardPage> {
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 15,
                   children: [
                     quizTypeToggleButton(),
-                    SizedBox(width: 15),
                     settingsButton(),
                   ],
                 ),
@@ -165,7 +165,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
                 fibsWidget(),
                 Spacer(),
                 Divider(color: AppColors.borders),
-                SizedBox(height: 15),
+                SizedBox(height: (MediaQuery.sizeOf(context).width < 600)?5:15),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -299,7 +299,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
     return GestureDetector(
       onTap: switcht,
       child: AnimatedSwitcher(
-        duration: Duration(milliseconds: 5000),
+        duration: Duration(milliseconds: 250),
         transitionBuilder: flipTransition,
         layoutBuilder: (widget, list) => Stack(children: [widget!, ...list]),
         switchInCurve: Curves.easeInOutCirc,
@@ -407,7 +407,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   //FRONTEND: FIB's answer bar
   Widget fibsInput() {
     return Container(
-      width: 280,
+      width: (MediaQuery.sizeOf(context).width < 600)?240:280,
       padding: EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: AppColors.fibs,

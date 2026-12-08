@@ -337,9 +337,9 @@ class _DashboardState extends State<Dashboard> {
       drawer: UiBuilder.drawerBuilder(this),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 40, vertical: 30),//Expirement with padding to make them fit
+          padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width < 600)?30:40, vertical: (MediaQuery.sizeOf(context).width < 600)?15:30),//Expirement with padding to make them fit
           child:Column(
-            spacing: 10,
+            spacing: (MediaQuery.sizeOf(context).width < 600)?5:10,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if(keepSearched)
@@ -360,8 +360,8 @@ class _DashboardState extends State<Dashboard> {
                 ),
               Wrap(
                 direction: Axis.horizontal,
-                spacing: 22,//Experiment with to fit
-                runSpacing: 30,//Experiment with to fit
+                spacing: (MediaQuery.sizeOf(context).width < 600)?32:22,//Experiment with to fit
+                runSpacing: (MediaQuery.sizeOf(context).width < 600)?10:30,//Experiment with to fit
                 alignment: WrapAlignment.start,
                 children: [
                   makerWidget(widget.userSettings),
