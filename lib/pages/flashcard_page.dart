@@ -421,7 +421,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
           curve: Curves.easeInOut,
           duration: const Duration(milliseconds: 400),
           width: (MediaQuery.sizeOf(context).width < 600)?600:720,
-          height: (MediaQuery.sizeOf(context).height < 600)?200:((MediaQuery.sizeOf(context).width < 600)?300:390),
+          height: (MediaQuery.sizeOf(context).height-MediaQuery.viewInsetsOf(context).bottom < 600)?200:((MediaQuery.sizeOf(context).width < 600)?300:390),
           padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
