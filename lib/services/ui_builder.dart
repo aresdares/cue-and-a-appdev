@@ -131,11 +131,11 @@ class UiBuilder {
               MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: caller.widget.userSettings, noteId: caller.widget.noteId, flashcard: false)));
             }
           ),
-          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?15:30),
+          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:30),
         ],
         if (caller.widget.userSettings.user != null)
         Padding(
-          padding: EdgeInsets.only(right: (MediaQuery.sizeOf(caller.context).width < 600)?10.0:24),
+          padding: EdgeInsets.only(right: (MediaQuery.sizeOf(caller.context).width < 600)?6:24),
           child: pfpButton(caller)
         ),
       ],
@@ -355,7 +355,7 @@ class UiBuilder {
         elevation: 2,
         shape: CircleBorder(),
         child: CircleAvatar(
-          radius: (MediaQuery.sizeOf(caller.context).width < 600)?20:25, // ADJUST FOR FRONTEND
+          radius: (MediaQuery.sizeOf(caller.context).width < 600)?18:25, // ADJUST FOR FRONTEND
           backgroundImage: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled'), // PLACEHOLDER
           backgroundColor: AppColors.tops,
         ),
