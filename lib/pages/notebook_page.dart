@@ -441,7 +441,7 @@ void popupDetailsNote(BuildContext context, Note note){
                   ),
                   SizedBox(width: 15),
                   Text(
-                    "Notebook Details",
+                    "Note Details",
                     style: TextStyle(color: AppColors.textMain, fontSize: 25, fontWeight: FontWeight.w900)
                   )
                 ]
