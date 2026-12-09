@@ -681,7 +681,6 @@ static void confirmUser(BuildContext context, bool changePassword){
     void Function()? onSearch,
     void Function()? forSort,
     int sortIndex,
-    BuildContext context,
     {String hintText = ''}
   ) {
     return Row(
