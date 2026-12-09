@@ -120,7 +120,7 @@ class UiBuilder {
               MaterialPageRoute(builder: (context) => FlashcardPage(userSettings: caller.widget.userSettings, noteId: caller.widget.noteId, flashcard: true)));
             }
           ),
-          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?10:20),
+          SizedBox(width: (MediaQuery.sizeOf(caller.context).width < 600)?5:20),
           quickAccessStudyButton(
             caller,
             accent: AppColors.fibs,
